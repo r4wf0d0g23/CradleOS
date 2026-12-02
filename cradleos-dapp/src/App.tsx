@@ -36,7 +36,6 @@ import { InventoryPanel } from "./components/InventoryPanel";
 import { UpgradePanel } from "./components/UpgradePanel";
 import { DashboardPanel } from "./components/DashboardPanel";
 // LinksPanel removed — kiosk link controls merged into StructurePanel
-import { IndustryPanel } from "./components/IndustryPanel";
 import { FlappyFrontierPanel } from "./components/FlappyFrontierPanel";
 import { VotingPanel } from "./components/VotingPanel";
 import { CasinoExperience as CasinoPanel } from "./components/CasinoExperience";
@@ -274,7 +273,7 @@ function haNodes(status: PrivateNodeStatusValue): HaNode[] {
   }];
 }
 
-type Tab = "arcade" | "knownspace" | "events" | "structures" | "inventory" | "tribe" | "defense" | "registry" | "map" | "efmap" | "dapps" | "bounties" | "srp" | "cargo" | "gates" | "succession" | "intel" | "announcements" | "recruiting" | "hierarchy" | "assets" | "calendar" | "wiki" | "fitting" | "query" | "dashboard" | "industry" | "flappy" | "voting" | "gamedata" | "casino" | "origins";
+type Tab = "arcade" | "knownspace" | "events" | "structures" | "inventory" | "tribe" | "defense" | "registry" | "map" | "efmap" | "dapps" | "bounties" | "srp" | "cargo" | "gates" | "succession" | "intel" | "announcements" | "recruiting" | "hierarchy" | "assets" | "calendar" | "wiki" | "fitting" | "query" | "dashboard" | "flappy" | "voting" | "gamedata" | "casino" | "origins";
 
 // ── Hash routing ───────────────────────────────────────────────────────────────
 // Defined at module level so they are stable references (no re-creation per render).
@@ -292,8 +291,9 @@ const ROUTE_MAP: Record<string, Tab> = {
   "storage":       "inventory",
   "inventory":     "inventory",
   "dashboard":     "dashboard",
-  "industry":      "industry",
-  "recipes":       "industry",
+  // Retired recipe links resolve to the current Game Data reference.
+  "industry":      "gamedata",
+  "recipes":       "gamedata",
   "gamedata":      "gamedata",
   "game-data":     "gamedata",
   "gates":         "gates",
@@ -423,9 +423,9 @@ function AppInner() {
   const [connectError, setConnectError] = useState<string | undefined>();
   const [muted, setMutedState] = useState<boolean>(() => isMuted());
   // 2026-06-08 panel slimming: removed map/efmap/wiki/fitting from public set
-  // (panels hidden from nav). Remaining public tabs: dapps, query, intel, industry.
+  // (panels hidden from nav). Remaining public tabs: dapps, query, intel.
   // "origins" is public: reading requires no wallet and no chain state.
-  const PUBLIC_TABS = new Set<Tab>(["arcade", "knownspace", "events", "defense", "dapps", "query", "intel", "industry", "origins", "casino", "map", "efmap", "fitting", "gamedata"]);
+  const PUBLIC_TABS = new Set<Tab>(["arcade", "knownspace", "events", "defense", "dapps", "query", "intel", "origins", "casino", "map", "efmap", "fitting", "gamedata"]);
   // Default landing tab:
   //   - hash override always wins (e.g. linked-from kiosk URL with #/intel)
   //   - otherwise: dashboard for the user-facing landing page (wallet gate prompts to connect)
@@ -452,7 +452,7 @@ function AppInner() {
       succession: "succession", wiki: "wiki", fitting: "fitting",
       map: "map", efmap: "efmap", dapps: "dapps", query: "query", announcements: "announcements",
       recruiting: "recruiting", hierarchy: "hierarchy", assets: "assets",
-      calendar: "calendar", industry: "industry", flappy: "flappy", gamedata: "gamedata", casino: "casino",
+      calendar: "calendar", flappy: "flappy", gamedata: "gamedata", casino: "casino",
       arcade: "arcade", voting: "voting", origins: "origins", events: "events", knownspace: "known-space",
     };
     const slug = reverseMap[activeTab] ?? activeTab;
@@ -584,10 +584,10 @@ function AppInner() {
                 "casino", "arcade",
                 "dashboard", "inventory", "tribe",
                 "gates", "defense", "intel", "events", "knownspace", "calendar", "voting",
-                "origins", "query", "industry", "gamedata", "dapps",
+                "origins", "query", "gamedata", "dapps",
               ];
               const KIOSK_PUBLIC = new Set<Tab>([
-                "arcade", "knownspace", "events", "defense", "dapps", "query", "intel", "industry", "gamedata", "origins", "casino",
+                "arcade", "knownspace", "events", "defense", "dapps", "query", "intel", "gamedata", "origins", "casino",
               ]);
               return ORDER.filter(t => account || KIOSK_PUBLIC.has(t));
             })().map(tab => {
@@ -616,7 +616,6 @@ function AppInner() {
                 : tab === "efmap"      ? "EF-MAP"
                 : tab === "dapps"      ? "DAPPS"
                 : tab === "query"      ? "QUERY"
-                : tab === "industry"   ? "RCP"
                 : tab === "gamedata"   ? "GAMEDATA"
                 : tab === "voting"     ? "VOTE"
                 : tab === "arcade"     ? "ARCADE"
@@ -837,10 +836,9 @@ function AppInner() {
             nav buttons are removed. Re-enable by adding tab id back to
             this list (and PUBLIC_TABS if public-without-wallet). */}
         {/* Personal turret controls restored for the current-world callback. */}
-        {/* Industry tab hidden 2026-06-27 — see comment above ORDER array */}
-        {(["dashboard", "inventory", "tribe", "gates", "defense", "intel", "events", "knownspace", "calendar", "voting", "casino", "arcade", "origins", "query", "industry", "gamedata", "dapps"] as Tab[]).filter(tab => {
+        {(["dashboard", "inventory", "tribe", "gates", "defense", "intel", "events", "knownspace", "calendar", "voting", "casino", "arcade", "origins", "query", "gamedata", "dapps"] as Tab[]).filter(tab => {
           // Public tabs visible without a wallet
-          const PUBLIC_TABS = new Set(["arcade", "knownspace", "events", "defense", "dapps", "query", "intel", "industry", "gamedata", "origins", "casino"]);
+          const PUBLIC_TABS = new Set(["arcade", "knownspace", "events", "defense", "dapps", "query", "intel", "gamedata", "origins", "casino"]);
           return account || PUBLIC_TABS.has(tab);
         }).map(tab => {
           const active = activeTab === tab;
@@ -897,7 +895,6 @@ function AppInner() {
                   : tab === "query"      ? "Query"
                   : tab === "efmap"      ? "EF-Map"
                   : tab === "dapps"      ? "DApps"
-                  : tab === "industry"  ? "Recipes"
                   : tab === "gamedata"  ? "Game Data"
                   : tab === "voting"    ? "Vote"
                   : tab === "arcade"    ? "Arcade"
@@ -929,7 +926,6 @@ function AppInner() {
                   : tab === "dapps"         ? "⧫ Community DApps"
                   : tab === "gamedata"      ? "◇ Game Data"
                   : tab === "dashboard"     ? "Dashboard"
-                  : tab === "industry"      ? "⚙ Recipes"
                   : tab === "voting"        ? "◣ Elections"
                   : tab === "arcade"        ? "Arcade"
                   : tab === "casino"        ? "◆ Casino"
@@ -995,7 +991,6 @@ function AppInner() {
           {activeTab === "wiki"          && <div style={{ background: "transparent", height: "calc(100vh - 260px)", minHeight: 500, display: "flex", flexDirection: "column" }}><LoreWikiPanel /></div>}
           {activeTab === "fitting"       && <div style={{ background: "transparent" }} className="content-panel"><HistoricalDataNotice /><ShipFittingPanel /></div>}
           {activeTab === "query"         && <div style={{ background: "transparent" }} className="content-panel"><QueryPanel /></div>}
-          {activeTab === "industry"      && <div style={{ background: "transparent" }} className="content-panel"><IndustryPanel /></div>}
           {activeTab === "gamedata"      && <div style={{ background: "transparent" }} className="content-panel"><GameDataPanel /></div>}
           {activeTab === "voting"        && <div style={{ background: "transparent" }} className="content-panel"><VotingPanel /></div>}
           {/* Bankroll lives INSIDE CasinoPanel (casinoView.mode === "bankroll"),

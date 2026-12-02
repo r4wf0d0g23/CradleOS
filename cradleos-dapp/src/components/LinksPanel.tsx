@@ -111,13 +111,6 @@ const SERVICES: ServiceDef[] = [
 
   // ── Economy & tools ──
   {
-    id: "industry",
-    label: "Industry",
-    description: "Manufacturing queues, blueprints, and production chains.",
-    url: `${BASE}/#/industry`,
-    icon: "⚙",
-  },
-  {
     id: "query",
     label: "Chain Query",
     description: "Search characters and tribes by name, ticker, or wallet.",
