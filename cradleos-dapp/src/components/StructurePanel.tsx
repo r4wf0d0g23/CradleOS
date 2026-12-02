@@ -1,13 +1,13 @@
+import { readLegacyOwned } from "../lib/supportedObjectRead";
 import { useState, useRef, useEffect } from "react";
 import { StructureKindIcon } from "./StructureIcon";
 import { useQuery } from "@tanstack/react-query";
 import { useDAppKit } from "@mysten/dapp-kit-react";
-import { useSponsoredTransaction, SponsoredTransactionActions } from "@evefrontier/dapp-kit";
 import { useVerifiedAccountContext } from "../contexts/VerifiedAccountContext";
 import { useDevOverrides } from "../contexts/DevModeContext";
 import { CurrentAccountSigner } from "../lib/cycleSigner";
 import { Transaction } from "@mysten/sui/transactions";
-import { CRADLEOS_PKG, CRADLEOS_ORIGINAL, CLOCK, SUI_TESTNET_RPC, SERVER_ENV } from "../constants";
+import { CRADLEOS_PKG, CRADLEOS_ORIGINAL, CLOCK, SERVER_ENV } from "../constants";
 
 // ── Preset dApp URLs per structure type ──────────────────────────────────────
 const DAPP_BASE = SERVER_ENV === "stillness"
@@ -148,14 +148,9 @@ function StructureRow({
       localStorage.setItem(`delegation:${structure.objectId}`, tribeVaultId);
       // Cache the delegation object ID for revoke (query owned objects after tx)
       try {
-        const ownedRes = await fetch(SUI_TESTNET_RPC, {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "suix_getOwnedObjects",
-            params: [account.address, { filter: { StructType: `${CRADLEOS_ORIGINAL}::turret_delegation::TurretDelegation` }, options: { showContent: true } }, null, 50] }),
-        });
-        const ownedJson = await ownedRes.json() as { result: { data: Array<{ data: { objectId: string; content: { fields: { structure_id: string } } } }> } };
-        const match = ownedJson.result?.data?.find(o => o.data?.content?.fields?.structure_id === structure.objectId);
-        if (match?.data?.objectId) localStorage.setItem(`delegation-obj:${structure.objectId}`, match.data.objectId);
+        const rows = await readLegacyOwned(account.address, `${CRADLEOS_ORIGINAL}::turret_delegation::TurretDelegation`, 1000);
+        const match = rows.find(o => o.fields.structure_id === structure.objectId);
+        if (match) localStorage.setItem(`delegation-obj:${structure.objectId}`, match.objectId);
       } catch { /* non-critical */ }
       setDelegated(true);
       onTxSuccess?.(readDigest(result));
@@ -206,35 +201,19 @@ function StructureRow({
   useEffect(() => { if (renaming) inputRef.current?.focus(); }, [renaming]);
   useEffect(() => { if (settingUrl) urlInputRef.current?.focus(); }, [settingUrl]);
 
-  const { mutateAsync: sendSponsoredTx } = useSponsoredTransaction();
 
   const handleSetUrl = async () => {
     const url = urlInput.trim();
     if (!url) { setSettingUrl(false); return; }
     setBusy(true); setErr(null);
     try {
-      // Try sponsored transaction first (zero gas, EVE Vault only)
-      // Pass minimal assembly shape — hook only needs item_id
-      await sendSponsoredTx({
-        txAction: SponsoredTransactionActions.UPDATE_METADATA,
-        assembly: { item_id: structure.typeId ?? 0 } as any,
-        metadata: { url },
-      });
+      const tx = buildSetUrlTransaction(structure, characterId, url);
+      const result = await new CurrentAccountSigner(dAppKit).signAndExecuteTransaction({ transaction: tx });
       setSettingUrl(false);
       setUrlInput("");
+      onTxSuccess?.(readDigest(result));
     } catch (e) {
-      // Fall through to regular gas tx on any sponsored tx failure
-      // (WalletSponsoredTransactionNotSupportedError, network errors, fetch failures, etc.)
-      try {
-        const tx = buildSetUrlTransaction(structure, characterId, url);
-        const signer = new CurrentAccountSigner(dAppKit);
-        const result = await signer.signAndExecuteTransaction({ transaction: tx });
-        setSettingUrl(false);
-        setUrlInput("");
-        onTxSuccess?.(readDigest(result));
-      } catch (e2) {
-        setErr(e2 instanceof Error ? e2.message : String(e2));
-      }
+      setErr(e instanceof Error ? e.message : String(e));
     } finally { setBusy(false); }
   };
 

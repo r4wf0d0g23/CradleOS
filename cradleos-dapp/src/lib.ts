@@ -1,8 +1,10 @@
+import { readAddressBalance, readRegisteredAddresses, readCoinHoldings } from "./lib/accountRead";
+import { readLegacyObject, readLegacyObjects, readLegacyOwned } from "./lib/supportedObjectRead";
 import { TRIBE_VAULT_TYPE } from "./constants";
 import { cycleCacheKey } from "./lib/cycleCache";
 import { CYCLE_DEPLOYMENT } from "./lib/cycleDeployment";
 import { CURRENT_WORLD } from "./lib/cycle";
-import { findCurrentCharacters, listOwnedCurrentObjects } from "./lib/currentWorldRead";
+import { findCurrentCharacters } from "./lib/currentWorldRead";
 import { readStructureSnapshot } from "./lib/structureRead";
 import { Transaction } from "@mysten/sui/transactions";
 import {
@@ -66,101 +68,10 @@ type CoreLikeClient = {
   listOwnedObjects: (options: { owner: string; type?: string; include?: Record<string, boolean>; limit?: number }) => Promise<{ objects: Array<{ objectId: string; type?: string; json?: Record<string, unknown> | null }> }>;
 };
 
-/**
- * Direct-fullnode variant of rpcGetObject for CRITICAL-PATH reads only.
- *
- * Bypasses the DGX1 caching proxy entirely so app-shell identity reads
- * (TribeVault state, Character object dereference) keep working when
- * DGX has a storm/network blip. See SUI_TESTNET_RPC_DIRECT in constants.ts
- * for the full rationale.
- *
- * Use sparingly — high-volume reads should still go through the proxy
- * for caching/coalescing benefits. Reserve this for must-not-fail
- * boot-path lookups.
- */
-export async function rpcGetObjectDirect(objectId: string): Promise<Record<string, unknown>> {
-  const res = await fetch(SUI_TESTNET_RPC_DIRECT, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      jsonrpc: "2.0", id: 1,
-      method: "sui_getObject",
-      params: [objectId, { showContent: true, showType: true, showOwner: true }],
-    }),
-  });
-  const json = await res.json() as { result: { data: { content?: { fields?: Record<string, unknown>; type?: string } | null; type?: string; owner?: unknown } | null } };
-  if (!res.ok || !json.result?.data?.content?.fields) throw new Error("Object read failed; this is not evidence of empty holdings");
-  const data = json.result.data;
-  return { ...data.content!.fields, _type: data.type ?? data.content?.type ?? "", _owner: data.owner };
-}
-
-export async function rpcGetObject(objectId: string): Promise<Record<string, unknown>> {
-  // 2026-07-19: was a bare fetch with no retry. On a 429/5xx/timeout the
-  // per-structure read silently returned {_deleted:true}, so structures (and
-  // parent NetworkNodes) intermittently vanished from the dashboard
-  // ("3 unlinked structures, parent not visible"). Route through the retry
-  // helper — same fetchWithRetry discipline as the SSU/pagination paths.
-  const res = await _ssuFetchWithRetry(SUI_TESTNET_RPC, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      jsonrpc: "2.0", id: 1,
-      method: "sui_getObject",
-      params: [objectId, { showContent: true, showType: true, showOwner: true }],
-    }),
-  });
-  const json = await res.json() as { error?: unknown; result?: { error?: { code?: string }; data?: { content?: { fields?: Record<string, unknown>; type?: string } | null; type?: string; owner?: unknown } | null } };
-  if (!res.ok || json.error || !json.result) throw new Error("Object data unavailable. Retry.");
-  if (json.result.error) {
-    if (["notExists", "deleted"].includes(json.result.error.code ?? "")) return { _deleted: true };
-    throw new Error("Object data unavailable. Retry.");
-  }
-  if (!json.result.data?.content?.fields) throw new Error("Object data unavailable. Retry.");
-  // Only explicit notExists/deleted responses may produce the deleted sentinel.
-  if (!json.result?.data || !json.result.data.content?.fields) return { _deleted: true };
-  const objType = json.result.data.type ?? json.result.data.content?.type ?? "";
-  return { ...json.result.data.content.fields, _type: objType, _owner: json.result.data.owner };
-}
-
-// 2026-07-19: batched object reads. The structure-discovery step previously
-// fired N parallel rpcGetObject() calls (Promise.all over every cap). Under
-// that concurrent fan-out the public RPC rate-limits per-IP and drops a random
-// subset EACH pass — the true root cause of "loads inconsistently / misses
-// some / different every refresh" (even with the index feeding correct ids).
-// Batching all reads into sui_multiGetObjects (≤50 ids/call, retried as a whole)
-// collapses N racing calls into 1-2 atomic ones, so nothing is dropped.
-// Returns a Map keyed by objectId; missing/deleted ids map to { _deleted:true }.
-export async function rpcMultiGetObjects(objectIds: string[]): Promise<Map<string, Record<string, unknown>>> {
-  const out = new Map<string, Record<string, unknown>>();
-  for (let i = 0; i < objectIds.length; i += 50) {
-    const batch = objectIds.slice(i, i + 50);
-    const res = await _ssuFetchWithRetry(SUI_TESTNET_RPC, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        jsonrpc: "2.0", id: 1,
-        method: "sui_multiGetObjects",
-        params: [batch, { showContent: true, showType: true, showOwner: true }],
-      }),
-    });
-    const json = await res.json() as {
-      error?: unknown;
-      result?: Array<{ error?: { code?: string }; data?: { objectId?: string; content?: { fields?: Record<string, unknown>; type?: string } | null; type?: string; owner?: unknown } | null } | null>
-    };
-    if (!res.ok || json.error || !Array.isArray(json.result) || json.result.length !== batch.length) throw new Error("Object data unavailable. Retry.");
-    const entries = json.result;
-    for (let k = 0; k < batch.length; k++) {
-      const d = entries[k]?.data;
-      const id = batch[k];
-      if (entries[k]?.error && ["notExists", "deleted"].includes(entries[k]!.error!.code ?? "")) { out.set(id, { _deleted: true }); continue; }
-      if (entries[k]?.error) throw new Error("Object data unavailable. Retry.");
-      if (!d?.content?.fields || d.objectId !== id) throw new Error("Object data unavailable. Retry.");
-      const objType = d.type ?? d.content?.type ?? "";
-      out.set(id, { ...d.content.fields, _type: objType, _owner: d.owner });
-    }
-  }
-  return out;
-}
+/** Supported uncached gRPC reads, with an assembly-era compatibility view. */
+export const rpcGetObjectDirect = readLegacyObject;
+export const rpcGetObject = readLegacyObject;
+export const rpcMultiGetObjects = readLegacyObjects;
 
 // Paginates through suix_getOwnedObjects until exhausted (or `maxTotal` is hit
 // as a runaway safety net). The Sui fullnode caps page size at 50 regardless
@@ -231,65 +142,7 @@ async function _fetchOwnedFromIndex(
 }
 
 async function rpcGetOwnedObjects(owner: string, typeFilter: string, maxTotal = 1000): Promise<Array<{ objectId: string; fields: Record<string, unknown> }>> {
-  if (typeFilter.includes(CURRENT_WORLD)) {
-    const rows = await listOwnedCurrentObjects(owner, typeFilter);
-    if (rows.length > maxTotal) throw new Error("Owned object display limit exceeded; list incomplete");
-    return rows.map(n => ({ objectId: n.address, fields: n.asMoveObject?.contents.json ?? {} }));
-  }
-  // 2026-07-19: try the same-origin owned-objects INDEX first. It's served from
-  // our own caught-up fullnode (DGX1/DGX2) via a Cloudflare Pages Function at
-  // cradleos.io/api/owned-objects — complete (the snapshot-restored fullnode's
-  // native suix_getOwnedObjects index is incomplete for pre-snapshot objects),
-  // deterministic, ~4ms, no public-RPC rate limiting. This is the real cure for
-  // the "not grabbing all my structures / hit-or-miss" class of bugs. On ANY
-  // failure we transparently fall through to the paginated public-RPC path
-  // below so the dApp never hard-depends on the index.
-  try {
-    const idxRows = await _fetchOwnedFromIndex(owner, typeFilter);
-    if (idxRows) return idxRows.slice(0, maxTotal);
-  } catch { /* fall through to RPC */ }
-
-  const out: Array<{ objectId: string; fields: Record<string, unknown> }> = [];
-  let cursor: string | null = null;
-  // Hard page cap to bound RPC fanout even if the fullnode returns a
-  // pathological response. 25 pages * 50 per page = 1250 caps, well above any
-  // realistic structure count for a single character.
-  for (let page = 0; page < 25; page++) {
-    // 2026-07-19: was a bare fetch. A 429/5xx mid-pagination silently dropped
-    // that page's OwnerCaps, so a character with many structures would lose a
-    // random subset every discovery pass ("not grabbing all my structures").
-    // Retry helper makes each page resilient to transient RPC failures.
-    const res = await _ssuFetchWithRetry(SUI_TESTNET_RPC, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        jsonrpc: "2.0", id: 1,
-        method: "suix_getOwnedObjects",
-        params: [owner, { filter: { StructType: typeFilter }, options: { showContent: true, showType: true } }, cursor, 50],
-      }),
-    });
-    const json = await res.json() as {
-      result?: {
-        data?: Array<{ data: { objectId: string; content: { fields: Record<string, unknown> } } }>;
-        hasNextPage?: boolean;
-        nextCursor?: string | null;
-      };
-    };
-    const page_data = json.result?.data ?? [];
-    for (const item of page_data) {
-      // Entries can carry `error` instead of `data` (display/dereference
-      // failures on individual objects) — skip rather than throw.
-      if (!item?.data?.objectId) continue;
-      out.push({
-        objectId: item.data.objectId,
-        fields: item.data.content?.fields ?? {},
-      });
-      if (out.length >= maxTotal) return out;
-    }
-    if (!json.result?.hasNextPage || !json.result?.nextCursor) break;
-    cursor = json.result.nextCursor;
-  }
-  return out;
+  return readLegacyOwned(owner, typeFilter, maxTotal);
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -1611,12 +1464,8 @@ export async function buildBatchOfflineTransaction(
       const connectedIds = (fields["connected_assembly_ids"] as string[] | undefined) ?? [];
       const assemblyMeta: Array<{ id: string; type: string }> = await Promise.all(
         connectedIds.map(async (id) => {
-          const res = await fetch(SUI_TESTNET_RPC, {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "sui_getObject", params: [id, { showType: true }] }),
-          });
-          const j = await res.json() as { result?: { data?: { type?: string } } };
-          const t = j.result?.data?.type;
+          const object = await rpcGetObject(id);
+          const t = typeof object._type === "string" ? object._type : null;
           if (!t) throw new Error(`Could not resolve type of connected assembly ${id.slice(0, 10)}… (RPC error)`);
           return { id, type: t };
         })
@@ -1718,12 +1567,8 @@ export async function buildBatchSequencedTransaction(
       const connectedIds = (fields["connected_assembly_ids"] as string[] | undefined) ?? [];
       const assemblyMeta: Array<{ id: string; type: string }> = await Promise.all(
         connectedIds.map(async (id) => {
-          const res = await fetch(SUI_TESTNET_RPC, {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "sui_getObject", params: [id, { showType: true }] }),
-          });
-          const j = await res.json() as { result?: { data?: { type?: string } } };
-          const t = j.result?.data?.type;
+          const object = await rpcGetObject(id);
+          const t = typeof object._type === "string" ? object._type : null;
           if (!t) throw new Error(`Could not resolve type of connected assembly ${id.slice(0, 10)}… (RPC error)`);
           return { id, type: t };
         })
@@ -1858,15 +1703,14 @@ export function selectFitsBudget(
 
 /** Fetch initialSharedVersion for a Sui object (needed for explicit shared object refs) */
 export async function fetchInitialSharedVersion(objectId: string): Promise<number | null> {
-  try {
-    const res = await fetch(SUI_TESTNET_RPC, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "sui_getObject", params: [objectId, { showOwner: true }] }),
-    });
-    const d = await res.json() as { result?: { data?: { owner?: { Shared?: { initial_shared_version?: number } } } } };
-    return d?.result?.data?.owner?.Shared?.initial_shared_version ?? null;
-  } catch { return null; }
+  const fields = await rpcGetObject(objectId);
+  if (fields._deleted) return null;
+  const owner = fields._owner as { Shared?: { initial_shared_version?: string } };
+  const version = owner?.Shared?.initial_shared_version;
+  if (version === undefined) return null;
+  const n = Number(version);
+  if (!Number.isSafeInteger(n) || n <= 0) throw Error('Shared version unavailable.');
+  return n;
 }
 
 /** Build a shared object ref — mutable by default (most structures take &mut) */
@@ -2002,12 +1846,8 @@ export async function buildStructureOfflineTransaction(
     const connectedIds = (fields["connected_assembly_ids"] as string[] | undefined) ?? [];
     const assemblyMeta: Array<{ id: string; type: string }> = await Promise.all(
       connectedIds.map(async (id) => {
-        const res = await fetch(SUI_TESTNET_RPC, {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "sui_getObject", params: [id, { showType: true }] }),
-        });
-        const j = await res.json() as { result?: { data?: { type?: string } } };
-        const t = j.result?.data?.type;
+        const object = await rpcGetObject(id);
+          const t = typeof object._type === "string" ? object._type : null;
         if (!t) throw new Error(`Could not resolve type of connected assembly ${id.slice(0, 10)}… (RPC error)`);
         return { id, type: t };
       })
@@ -2414,61 +2254,13 @@ export async function fetchTribeVault(vaultId: string): Promise<TribeVaultState 
 /** Fetch the set of structure IDs already registered to a vault.
  *  Uses Sui GraphQL dynamic fields — one query, no pagination needed for
  *  typical tribe sizes (<200 structures). Falls back to JSON-RPC. */
-export async function fetchRegisteredInfraIds(registeredInfraTableId: string): Promise<Set<string>> {
-  if (!registeredInfraTableId) return new Set();
-  try {
-    const res = await fetch(SUI_GRAPHQL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: `{
-        object(address: "${registeredInfraTableId}") {
-          dynamicFields(first: 200) {
-            nodes { name { json } }
-          }
-        }
-      }` }),
-    });
-    const data = await res.json() as { data?: { object?: { dynamicFields?: { nodes?: Array<{ name: { json: unknown } }> } } } };
-    const nodes = data?.data?.object?.dynamicFields?.nodes ?? [];
-    const ids = nodes.map(n => String(n.name.json ?? "").toLowerCase()).filter(Boolean);
-    if (ids.length > 0) return new Set(ids);
-  } catch { /* fall through to RPC */ }
-
-  // Fallback: JSON-RPC
-  try {
-    const res = await fetch(SUI_TESTNET_RPC, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        jsonrpc: "2.0", id: 1,
-        method: "suix_getDynamicFields",
-        params: [registeredInfraTableId, null, 100],
-      }),
-    });
-    const j = await res.json() as { result?: { data?: Array<{ name: { value: string } }> } };
-    const ids = (j.result?.data ?? []).map(e => String(e.name.value).toLowerCase());
-    return new Set(ids);
-  } catch { return new Set(); }
+export async function fetchRegisteredInfraIds(registeredInfraTableId: string, vaultId: string): Promise<Set<string>> {
+  return readRegisteredAddresses(registeredInfraTableId, vaultId);
 }
 
 /** Fetch member balance from the vault's balances Table. */
-export async function fetchMemberBalance(balancesTableId: string, memberAddress: string): Promise<number> {
-  if (!balancesTableId) return 0;
-  try {
-    // Sui Table entries are dynamic fields on the TABLE's inner UID, not the vault object ID
-    const res = await fetch(SUI_TESTNET_RPC, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        jsonrpc: "2.0", id: 1,
-        method: "suix_getDynamicFieldObject",
-        params: [balancesTableId, { type: "address", value: memberAddress }],
-      }),
-    });
-    const json = await res.json() as { result?: { data?: { content?: { fields?: { value?: unknown } } } } };
-    const value = json.result?.data?.content?.fields?.["value"];
-    return numish(value) ?? 0;
-  } catch { return 0; }
+export async function fetchMemberBalance(balancesTableId: string, memberAddress: string, vaultId: string): Promise<number> {
+  return readAddressBalance(balancesTableId, memberAddress, vaultId);
 }
 
 // ─── Turret Extension Authorization ──────────────────────────────────────────
@@ -2500,36 +2292,7 @@ export async function fetchOwnerCapsForWallet(walletAddress: string): Promise<{ 
 
 /** Fetch the caller's EVE coin balance and best coin object ID for transactions. */
 export async function fetchEveBalance(address: string): Promise<{ balance: number; coinId: string | null; allCoinIds: string[] }> {
-  try {
-    const res = await fetch(SUI_TESTNET_RPC, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        jsonrpc: "2.0", id: 1,
-        method: "suix_getBalance",
-        params: [address, EVE_COIN_TYPE],
-      }),
-    });
-    const j = await res.json() as { result?: { totalBalance?: string } };
-    const balance = numish(j.result?.totalBalance) ?? 0;
-    // Fetch ALL coin objects — wallet may have multiple EVE coins from splits/merges
-    const coinsRes = await fetch(SUI_TESTNET_RPC, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        jsonrpc: "2.0", id: 1,
-        method: "suix_getCoins",
-        params: [address, EVE_COIN_TYPE, null, 50],
-      }),
-    });
-    const coinsJ = await coinsRes.json() as { result?: { data?: Array<{ coinObjectId: string; balance: string }> } };
-    const coins = coinsJ.result?.data ?? [];
-    // Sort by balance descending — pick the largest as primary
-    coins.sort((a, b) => Number(BigInt(b.balance) - BigInt(a.balance)));
-    const allCoinIds = coins.map(c => c.coinObjectId);
-    const coinId = allCoinIds[0] ?? null;
-    return { balance, coinId, allCoinIds };
-  } catch { return { balance: 0, coinId: null, allCoinIds: [] }; }
+  return readCoinHoldings(address, EVE_COIN_TYPE);
 }
 
 /** @deprecated Use fetchEveBalance instead. */

@@ -522,7 +522,7 @@ function CollateralVaultCard({
     staleTime: 5_000,
   });
 
-  const { data: eveBalanceData } = useQuery({
+  const { data: eveBalanceData, isError: eveBalanceError } = useQuery({
     queryKey: ["eveBalance", account?.address],
     queryFn: () => account ? fetchEveBalance(account.address) : Promise.resolve({ balance: 0, coinId: null, allCoinIds: [] }),
     enabled: !!account?.address,
@@ -596,7 +596,8 @@ function CollateralVaultCard({
       const eveRaw = Math.floor(parseFloat(mintEveAmt) * 1e9);
       if (!eveRaw || eveRaw < 1) throw new Error("Invalid EVE amount");
       if (!mintRecipient.trim()) throw new Error("Recipient required");
-      const coinIds = eveBalanceData?.allCoinIds ?? [];
+      if (eveBalanceError || !eveBalanceData) throw Error("Balance unavailable. Refresh.");
+      const coinIds = eveBalanceData.allCoinIds;
       if (!coinIds.length) throw new Error("No EVE coin objects found in wallet");
       const tx = buildMintWithCollateralTx(cv.objectId, vault.objectId, coinIds, mintRecipient.trim(), BigInt(eveRaw));
       const signer = new CurrentAccountSigner(dAppKit);
@@ -614,7 +615,8 @@ function CollateralVaultCard({
     try {
       if (!depositAmt || parseFloat(depositAmt) <= 0) throw new Error("Invalid amount");
       const depositRaw = BigInt(Math.floor(parseFloat(depositAmt) * 1e9));
-      const coinIds = eveBalanceData?.allCoinIds ?? [];
+      if (eveBalanceError || !eveBalanceData) throw Error("Balance unavailable. Refresh.");
+      const coinIds = eveBalanceData.allCoinIds;
       if (!coinIds.length) throw new Error("No EVE coin objects found in wallet");
       const tx = buildDepositCollateralTx(cv.objectId, coinIds, depositRaw);
       const signer = new CurrentAccountSigner(dAppKit);
@@ -1148,9 +1150,9 @@ function VaultDashboard({
   const cappedPct = infraCredits > 0 ? Math.min(100, (vault.totalSupply / infraCredits) * 100) : 0;
   const issuable = Math.max(0, infraCredits - vault.totalSupply); // raw units, divided by fmtToken at display
 
-  const { data: myBalance } = useQuery<number>({
+  const { data: myBalance, isError: balanceError } = useQuery<number>({
     queryKey: ["myVaultBalance", vault.objectId, account?.address],
-    queryFn: () => account ? fetchMemberBalance(vault.balancesTableId, account.address) : 0,
+    queryFn: () => account ? fetchMemberBalance(vault.balancesTableId, account.address, vault.objectId) : 0,
     enabled: !!account?.address,
     staleTime: 15_000,
   });
@@ -1174,10 +1176,10 @@ function VaultDashboard({
   });
 
   // Registered structure IDs — filter out already-registered structures from the list
-  const { data: registeredIds } = useQuery<Set<string>>({
+  const { data: registeredIds, isError: registrationError } = useQuery<Set<string>>({
     queryKey: ["registeredInfra", vault.registeredInfraTableId],
     queryFn: () => vault.registeredInfraTableId
-      ? fetchRegisteredInfraIds(vault.registeredInfraTableId)
+      ? fetchRegisteredInfraIds(vault.registeredInfraTableId, vault.objectId)
       : Promise.resolve(new Set<string>()),
     enabled: isFounder && !!vault.registeredInfraTableId,
     staleTime: 20_000,
@@ -1293,7 +1295,7 @@ function VaultDashboard({
         />
         <StatBox
           label="YOUR BALANCE"
-          value={fmtToken(myBalance ?? 0)}
+          value={(balanceError ? "Unavailable" : myBalance === undefined ? "—" : fmtToken(myBalance))}
           sub={vault.coinSymbol}
         />
       </div>
@@ -1374,6 +1376,7 @@ function VaultDashboard({
             {nonNodeStructures.map(s => {
               const credits = (s.energyCost ?? 0) * 1000;
               const isBusy = infraBusy === s.objectId;
+              const registrationKnown = !registrationError && registeredIds !== undefined;
               const isRegistered = registeredIds?.has(s.objectId.toLowerCase()) ?? false;
               return (
                 <div key={s.objectId} style={{
@@ -1397,7 +1400,7 @@ function VaultDashboard({
                       ⚡{s.energyCost} → +{credits.toLocaleString()} {vault.coinSymbol || "EVE"}
                     </span>
                   )}
-                  {isRegistered ? (
+                  {!registrationKnown ? <span>Unavailable</span> : isRegistered ? (
                     <>
                       <span style={{
                         fontSize: "11px", color: "#00ff96",
@@ -1519,7 +1522,7 @@ function VaultDashboard({
         <div style={{ color: "#64b4ff", fontWeight: 600, fontSize: "13px", marginBottom: "10px" }}>
           ↗ Transfer {vault.coinSymbol}
           <span style={{ color: "rgba(175,175,155,0.55)", fontWeight: 400, fontSize: "11px", marginLeft: "8px" }}>
-            your balance: {fmtToken(myBalance ?? 0)}
+            your balance: {(balanceError ? "Unavailable" : myBalance === undefined ? "—" : fmtToken(myBalance))}
           </span>
         </div>
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
@@ -1550,7 +1553,7 @@ function VaultDashboard({
           <button
             className="accent-button"
             onClick={handleTransfer}
-            disabled={xferBusy || !xferTo.trim() || !xferAmt || parseInt(xferAmt) <= 0 || parseInt(xferAmt) > (myBalance ?? 0)}
+            disabled={balanceError || myBalance === undefined || xferBusy || !xferTo.trim() || !xferAmt || parseInt(xferAmt) <= 0 || parseInt(xferAmt) > (myBalance ?? 0)}
             style={{
               padding: "7px 18px", fontSize: "13px",
               background: "rgba(100,180,255,0.10)", borderColor: "#64b4ff40", color: "#64b4ff",

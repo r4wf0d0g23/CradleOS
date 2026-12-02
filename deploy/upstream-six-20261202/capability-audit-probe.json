@@ -1,0 +1,621 @@
+{
+  "at": "2026-12-02T21:14:23.627Z",
+  "scope": "public read-only, no simulation/signing",
+  "mvr": {
+    "http": 200,
+    "body": {
+      "resolution": {
+        "@evefrontier/world-inventory-test": {
+          "package_id": "0x198fec8a3d3870fbff0aab90e8db09762afa4bfb4ab39571b56d2f95c64dc56d"
+        },
+        "@evefrontier/world-variant-test": {
+          "package_id": "0xddf28779994be45e87c7a943e670e79d225e96b0559b806c69ab6603e56a982e"
+        },
+        "@evefrontier/world-creation-test": {
+          "package_id": "0xf7521bb394acced0791d516f600fe9b3d53b1aa0afe75ad51acb3466d52c2168"
+        },
+        "@evefrontier/world-core-test": {
+          "package_id": "0x32f79256ef545d46d3364ec7384f26a5f6bb668517d0f08048ca6efdab5d86b4"
+        },
+        "@evefrontier/world-power-test": {
+          "package_id": "0xfe364c318807afd1de120e4e770a5ea020c9d4efcba0ebab778f780a135803c0"
+        }
+      }
+    }
+  },
+  "serviceInfo": {
+    "chainId": "69WiPg3DAQiwdxfncX6wYQ2siKwAe6L9BZthQea3JNMD",
+    "chain": "testnet",
+    "epoch": "1301",
+    "checkpointHeight": "413396745",
+    "timestamp": "2026-12-02T21:14:23.474Z",
+    "lowestAvailableCheckpoint": "407820358",
+    "lowestAvailableCheckpointObjects": "407820358",
+    "server": "sui-node/1.85.2-e36218779b8c"
+  },
+  "currentPackage": {
+    "http": 200,
+    "body": {
+      "data": {
+        "object": {
+          "address": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92",
+          "version": 1,
+          "asMovePackage": {
+            "typeOrigins": [
+              {
+                "module": "world",
+                "struct": "GovernorCap",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "access",
+                "struct": "ReturnOwnerCapReceipt",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "access",
+                "struct": "AdminACL",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "access",
+                "struct": "OwnerCap",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "access",
+                "struct": "ServerAddressRegistry",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "access",
+                "struct": "OwnerCapCreatedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "access",
+                "struct": "OwnerCapTransferred",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "in_game_id",
+                "struct": "TenantItemId",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "status",
+                "struct": "AssemblyStatus",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "status",
+                "struct": "StatusChangedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "status",
+                "struct": "Status",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "status",
+                "struct": "Action",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "object_registry",
+                "struct": "ObjectRegistry",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "metadata",
+                "struct": "Metadata",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "metadata",
+                "struct": "MetadataChangedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "location",
+                "struct": "Location",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "location",
+                "struct": "LocationProofMessage",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "location",
+                "struct": "LocationProof",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "location",
+                "struct": "LocationRegistry",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "location",
+                "struct": "Coordinates",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "location",
+                "struct": "LocationRevealedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "fuel",
+                "struct": "FuelConfig",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "fuel",
+                "struct": "Fuel",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "fuel",
+                "struct": "FuelEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "fuel",
+                "struct": "FuelEfficiencySetEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "fuel",
+                "struct": "FuelEfficiencyRemovedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "fuel",
+                "struct": "Action",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "energy",
+                "struct": "EnergyConfig",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "energy",
+                "struct": "EnergySource",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "energy",
+                "struct": "StartEnergyProductionEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "energy",
+                "struct": "StopEnergyProductionEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "energy",
+                "struct": "EnergyReservedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "energy",
+                "struct": "EnergyReleasedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "character",
+                "struct": "Character",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "character",
+                "struct": "PlayerProfile",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "character",
+                "struct": "CharacterCreatedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "network_node",
+                "struct": "OfflineAssemblies",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "network_node",
+                "struct": "HandleOrphanedAssemblies",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "network_node",
+                "struct": "UpdateEnergySources",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "network_node",
+                "struct": "NetworkNode",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "network_node",
+                "struct": "NetworkNodeCreatedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "assembly",
+                "struct": "Assembly",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "assembly",
+                "struct": "AssemblyCreatedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "extension_freeze",
+                "struct": "ExtensionFrozenKey",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "extension_freeze",
+                "struct": "ExtensionFrozen",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "extension_freeze",
+                "struct": "ExtensionConfigFrozenEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "gate",
+                "struct": "GateConfig",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "gate",
+                "struct": "Gate",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "gate",
+                "struct": "JumpPermit",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "gate",
+                "struct": "GateCreatedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "gate",
+                "struct": "GateLinkedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "gate",
+                "struct": "GateUnlinkedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "gate",
+                "struct": "JumpEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "gate",
+                "struct": "JumpPermitIssuedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "gate",
+                "struct": "ExtensionAuthorizedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "gate",
+                "struct": "ExtensionRevokedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "inventory",
+                "struct": "Inventory",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "inventory",
+                "struct": "ItemEntry",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "inventory",
+                "struct": "Item",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "inventory",
+                "struct": "ItemMintedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "inventory",
+                "struct": "ItemBurnedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "inventory",
+                "struct": "ItemDepositedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "inventory",
+                "struct": "ItemDepositedEventV2",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "inventory",
+                "struct": "ItemWithdrawnEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "inventory",
+                "struct": "ItemWithdrawnEventV2",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "inventory",
+                "struct": "ItemDestroyedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "killmail_registry",
+                "struct": "KillmailRegistry",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "killmail",
+                "struct": "Killmail",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "killmail",
+                "struct": "KillmailCreatedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "killmail",
+                "struct": "LossType",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "rift",
+                "struct": "Rift",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "rift",
+                "struct": "RiftSpawnedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "rift",
+                "struct": "RiftLocationBroadcastEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "rift",
+                "struct": "MiningStarted",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "storage_unit",
+                "struct": "StorageUnit",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "storage_unit",
+                "struct": "StorageUnitCreatedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "storage_unit",
+                "struct": "ExtensionAuthorizedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "storage_unit",
+                "struct": "ExtensionRevokedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "turret",
+                "struct": "Turret",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "turret",
+                "struct": "TargetCandidate",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "turret",
+                "struct": "ReturnTargetPriorityList",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "turret",
+                "struct": "OnlineReceipt",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "turret",
+                "struct": "TurretCreatedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "turret",
+                "struct": "PriorityListUpdatedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "turret",
+                "struct": "ExtensionAuthorizedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "turret",
+                "struct": "ExtensionRevokedEvent",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              },
+              {
+                "module": "turret",
+                "struct": "BehaviourChangeReason",
+                "definingId": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "currentSamples": {
+    "http": 200,
+    "body": {
+      "data": {
+        "storage": {
+          "nodes": [
+            {
+              "address": "0x00917fef8e6d0c935d1b8a806be8594a10f7cb08f3e42b7688875e354bab7822",
+              "version": 1113573812,
+              "asMoveObject": {
+                "contents": {
+                  "type": {
+                    "repr": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92::storage_unit::StorageUnit"
+                  },
+                  "json": {
+                    "id": "0x00917fef8e6d0c935d1b8a806be8594a10f7cb08f3e42b7688875e354bab7822",
+                    "key": {
+                      "item_id": "1000003600536",
+                      "tenant": "stillness"
+                    },
+                    "owner_cap_id": "0x14bc80538c7916c33289b083c01aee5b5015bdf9dd05994d25fd9cb7af51c0c3",
+                    "type_id": "88082",
+                    "status": {
+                      "status": {
+                        "@variant": "ONLINE"
+                      }
+                    },
+                    "location": {
+                      "location_hash": "TNB+xH20uc3HfswPFLW30rBLgqJi/9vSx18Olq6uk/M="
+                    },
+                    "inventory_keys": [
+                      "0x14bc80538c7916c33289b083c01aee5b5015bdf9dd05994d25fd9cb7af51c0c3",
+                      "0xa23527a6e019a81ed5160969280b375fdc5556517d2900272e8a943cf2c6c77f"
+                    ],
+                    "energy_source_id": "0xd47579fbbb28609be06e060d677300d7aa866e6b0097327b940b98daf4e5db7b",
+                    "metadata": {
+                      "assembly_id": "0x00917fef8e6d0c935d1b8a806be8594a10f7cb08f3e42b7688875e354bab7822",
+                      "name": "",
+                      "description": "",
+                      "url": ""
+                    },
+                    "extension": null
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "power": {
+          "nodes": [
+            {
+              "address": "0x00059da80161ab3101c92df467fd4e666ec59dfd0d327bbd7534c970bd811e9d",
+              "version": 1113573842,
+              "asMoveObject": {
+                "contents": {
+                  "type": {
+                    "repr": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92::network_node::NetworkNode"
+                  },
+                  "json": {
+                    "id": "0x00059da80161ab3101c92df467fd4e666ec59dfd0d327bbd7534c970bd811e9d",
+                    "key": {
+                      "item_id": "1000004832669",
+                      "tenant": "stillness"
+                    },
+                    "owner_cap_id": "0xa680cf599d7e9f363cf74c09d5b3b61d872f234712677b0d8082b39732abf08b",
+                    "type_id": "88092",
+                    "status": {
+                      "status": {
+                        "@variant": "ONLINE"
+                      }
+                    },
+                    "location": {
+                      "location_hash": "m0IstqqFdiQN/YDg3frQq+bA5+EGaU3LBhvwx4s0aJI="
+                    },
+                    "fuel": {
+                      "max_capacity": "100000",
+                      "burn_rate_in_ms": "3000000",
+                      "type_id": "78516",
+                      "unit_volume": "28",
+                      "quantity": "2361",
+                      "is_burning": true,
+                      "previous_cycle_elapsed_time": "0",
+                      "burn_start_time": "1796244392401",
+                      "last_updated": "1796245235569"
+                    },
+                    "energy_source": {
+                      "max_energy_production": "1000",
+                      "current_energy_production": "1000",
+                      "total_reserved_energy": "120"
+                    },
+                    "metadata": {
+                      "assembly_id": "0x00059da80161ab3101c92df467fd4e666ec59dfd0d327bbd7534c970bd811e9d",
+                      "name": "AZ Transit H-GI",
+                      "description": "",
+                      "url": ""
+                    },
+                    "connected_assembly_ids": [
+                      "0x02208ef354b35d77c51dae6dd47e6407a15fbc8ef84ae92d81d8c024e202a5f3",
+                      "0xd84a2ecbfae544899e05644856de46c82ef01c18bea8b83e8455566c7ef49a8d"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "grpcControl": {
+    "objects": [
+      {
+        "object": {
+          "objectId": "0x0000000000000000000000000000000000000000000000000000000000000006",
+          "version": "1113585166",
+          "objectType": "0x0000000000000000000000000000000000000000000000000000000000000002::clock::Clock",
+          "json": {
+            "id": "0x0000000000000000000000000000000000000000000000000000000000000006",
+            "timestamp_ms": "1796246064129"
+          }
+        }
+      },
+      {
+        "object": {
+          "objectId": "0x1ac7751ee708fe2a0e42917e8d9a18b032170c946d4b7882c74eed2533d8a7c5",
+          "version": "1",
+          "objectType": "0xddf28779994be45e87c7a943e670e79d225e96b0559b806c69ab6603e56a982e::variant::VariantRegistry",
+          "json": {
+            "id": "0x1ac7751ee708fe2a0e42917e8d9a18b032170c946d4b7882c74eed2533d8a7c5",
+            "version": "1"
+          }
+        }
+      }
+    ]
+  }
+}

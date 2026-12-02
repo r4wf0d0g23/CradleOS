@@ -1,0 +1,314 @@
+{
+  "at": "2026-12-02T21:24:00.837Z",
+  "reads": {
+    "clock": {
+      "ok": true,
+      "data": {
+        "id": {
+          "id": "0x0000000000000000000000000000000000000000000000000000000000000006"
+        },
+        "timestamp_ms": "1796246640521",
+        "_type": "0x0000000000000000000000000000000000000000000000000000000000000002::clock::Clock",
+        "_owner": {
+          "Shared": {
+            "initial_shared_version": "1"
+          }
+        }
+      }
+    },
+    "node": {
+      "ok": true,
+      "data": {
+        "connected_assembly_ids": [
+          "0x02208ef354b35d77c51dae6dd47e6407a15fbc8ef84ae92d81d8c024e202a5f3",
+          "0xd84a2ecbfae544899e05644856de46c82ef01c18bea8b83e8455566c7ef49a8d"
+        ],
+        "energy_source": {
+          "current_energy_production": "1000",
+          "max_energy_production": "1000",
+          "total_reserved_energy": "120",
+          "fields": {
+            "current_energy_production": "1000",
+            "max_energy_production": "1000",
+            "total_reserved_energy": "120"
+          }
+        },
+        "fuel": {
+          "burn_rate_in_ms": "3000000",
+          "burn_start_time": "1796245592401",
+          "is_burning": true,
+          "last_updated": "1796246116363",
+          "max_capacity": "100000",
+          "previous_cycle_elapsed_time": "0",
+          "quantity": "2360",
+          "type_id": "78516",
+          "unit_volume": "28",
+          "fields": {
+            "burn_rate_in_ms": "3000000",
+            "burn_start_time": "1796245592401",
+            "is_burning": true,
+            "last_updated": "1796246116363",
+            "max_capacity": "100000",
+            "previous_cycle_elapsed_time": "0",
+            "quantity": "2360",
+            "type_id": "78516",
+            "unit_volume": "28"
+          }
+        },
+        "id": {
+          "id": "0x00059da80161ab3101c92df467fd4e666ec59dfd0d327bbd7534c970bd811e9d"
+        },
+        "key": {
+          "item_id": "1000004832669",
+          "tenant": "stillness",
+          "fields": {
+            "item_id": "1000004832669",
+            "tenant": "stillness"
+          }
+        },
+        "location": {
+          "location_hash": [
+            155,
+            66,
+            44,
+            182,
+            170,
+            133,
+            118,
+            36,
+            13,
+            253,
+            128,
+            224,
+            221,
+            250,
+            208,
+            171,
+            230,
+            192,
+            231,
+            225,
+            6,
+            105,
+            77,
+            203,
+            6,
+            27,
+            240,
+            199,
+            139,
+            52,
+            104,
+            146
+          ],
+          "fields": {
+            "location_hash": [
+              155,
+              66,
+              44,
+              182,
+              170,
+              133,
+              118,
+              36,
+              13,
+              253,
+              128,
+              224,
+              221,
+              250,
+              208,
+              171,
+              230,
+              192,
+              231,
+              225,
+              6,
+              105,
+              77,
+              203,
+              6,
+              27,
+              240,
+              199,
+              139,
+              52,
+              104,
+              146
+            ]
+          }
+        },
+        "metadata": {
+          "assembly_id": "0x00059da80161ab3101c92df467fd4e666ec59dfd0d327bbd7534c970bd811e9d",
+          "description": "",
+          "name": "AZ Transit H-GI",
+          "url": "",
+          "fields": {
+            "assembly_id": "0x00059da80161ab3101c92df467fd4e666ec59dfd0d327bbd7534c970bd811e9d",
+            "description": "",
+            "name": "AZ Transit H-GI",
+            "url": ""
+          }
+        },
+        "owner_cap_id": "0xa680cf599d7e9f363cf74c09d5b3b61d872f234712677b0d8082b39732abf08b",
+        "status": {
+          "status": {
+            "fields": {},
+            "variant": "ONLINE"
+          },
+          "fields": {
+            "status": {
+              "fields": {},
+              "variant": "ONLINE"
+            }
+          }
+        },
+        "type_id": "88092",
+        "_type": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92::network_node::NetworkNode",
+        "_owner": {
+          "Shared": {
+            "initial_shared_version": "1079473940"
+          }
+        }
+      }
+    },
+    "events": {
+      "ok": true,
+      "data": {
+        "data": [
+          {
+            "id": {
+              "txDigest": "29jSEyrwiT3BjSuVALJ3iK2TaisYP3dJnSsAzcUaesFR",
+              "eventSeq": "0"
+            },
+            "parsedJson": {
+              "key": {
+                "item_id": "15088",
+                "tenant": "stillness"
+              },
+              "killer_id": {
+                "item_id": "2112117428",
+                "tenant": "stillness"
+              },
+              "victim_id": {
+                "item_id": "2112115691",
+                "tenant": "stillness"
+              },
+              "reported_by_character_id": {
+                "item_id": "2112117428",
+                "tenant": "stillness"
+              },
+              "loss_type": {
+                "@variant": "STRUCTURE",
+                "variant": "STRUCTURE"
+              },
+              "kill_timestamp": "1796153110",
+              "solar_system_id": {
+                "item_id": "30019793",
+                "tenant": "stillness"
+              }
+            },
+            "timestampMs": "1796235594755",
+            "type": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92::killmail::KillmailCreatedEvent",
+            "sender": "0x87efada1ce85bf7fa6c7eff64355f7de19f7a67203897e002d2813f7f9c6e690"
+          },
+          {
+            "id": {
+              "txDigest": "8KNFcxusu3WwjRhGtJXd8hexH4uG2zNGv9uuFYTTmNLU",
+              "eventSeq": "0"
+            },
+            "parsedJson": {
+              "key": {
+                "item_id": "15090",
+                "tenant": "stillness"
+              },
+              "killer_id": {
+                "item_id": "2112117428",
+                "tenant": "stillness"
+              },
+              "victim_id": {
+                "item_id": "2112119129",
+                "tenant": "stillness"
+              },
+              "reported_by_character_id": {
+                "item_id": "2112117428",
+                "tenant": "stillness"
+              },
+              "loss_type": {
+                "@variant": "STRUCTURE",
+                "variant": "STRUCTURE"
+              },
+              "kill_timestamp": "1796153477",
+              "solar_system_id": {
+                "item_id": "30019793",
+                "tenant": "stillness"
+              }
+            },
+            "timestampMs": "1796235590240",
+            "type": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92::killmail::KillmailCreatedEvent",
+            "sender": "0x87efada1ce85bf7fa6c7eff64355f7de19f7a67203897e002d2813f7f9c6e690"
+          },
+          {
+            "id": {
+              "txDigest": "511uqukjCDdWeNSME1kEEB1ZPsTwYcA2MrVi89h9AGYe",
+              "eventSeq": "0"
+            },
+            "parsedJson": {
+              "key": {
+                "item_id": "15095",
+                "tenant": "stillness"
+              },
+              "killer_id": {
+                "item_id": "2112117428",
+                "tenant": "stillness"
+              },
+              "victim_id": {
+                "item_id": "2112113326",
+                "tenant": "stillness"
+              },
+              "reported_by_character_id": {
+                "item_id": "2112117428",
+                "tenant": "stillness"
+              },
+              "loss_type": {
+                "@variant": "SHIP",
+                "variant": "SHIP"
+              },
+              "kill_timestamp": "1796153875",
+              "solar_system_id": {
+                "item_id": "30019793",
+                "tenant": "stillness"
+              }
+            },
+            "timestampMs": "1796235586880",
+            "type": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92::killmail::KillmailCreatedEvent",
+            "sender": "0x87efada1ce85bf7fa6c7eff64355f7de19f7a67203897e002d2813f7f9c6e690"
+          }
+        ],
+        "hasNextPage": true,
+        "nextCursor": {
+          "graphql": "AAEBFigBQggQ/NyWphAYAEoICIXwjMUBEAcBAAU4oxgAAAAABwAAAAAAAAAAAAAA",
+          "type": "0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92::killmail::KillmailCreatedEvent",
+          "descending": true
+        }
+      }
+    },
+    "memberBalance": {
+      "ok": true,
+      "data": 0
+    },
+    "registeredInfra": {
+      "ok": true,
+      "data": []
+    },
+    "emptyEveCoins": {
+      "ok": true,
+      "data": {
+        "balance": 0,
+        "balanceRaw": "0",
+        "coinId": null,
+        "allCoinIds": []
+      }
+    }
+  }
+}

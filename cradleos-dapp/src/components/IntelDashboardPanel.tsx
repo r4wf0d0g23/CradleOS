@@ -1,16 +1,15 @@
+import { readEventPage, type EventCursor } from "../lib/eventRead";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { SERVER_ENV } from "../constants";
 import { bcs } from "@mysten/sui/bcs";
 import { deriveDynamicFieldID } from "@mysten/sui/utils";
-import { rpcFetchWithRetry, rpcPMap, fetchTribeInfo } from "../lib";
+import { rpcGetObject, rpcPMap, fetchTribeInfo } from "../lib";
 import { resolveSolarSystemsBatch } from "../lib/solarSystems";
 import { KillCardModal, type KillRecord } from "./KillCardModal";
 import { PlayerCardModal } from "./PlayerCardModal";
 
 import {
   SUI_GRAPHQL,
-  SUI_TESTNET_RPC_DIRECT as SUI_RPC,
-  SUI_TESTNET_RPC_FALLBACK as SUI_RPC_FALLBACK,
   WORLD_PKG_STILLNESS as WORLD_PKG,
   OBJECT_REGISTRY_STILLNESS as OBJECT_REGISTRY,
 } from "../constants";
@@ -235,56 +234,9 @@ export async function fetchKillsViaEvents(
   const eventType = `${packageId}::killmail::KillmailCreatedEvent`;
   const stopAt = windowSeconds === null ? 0 : Math.floor(Date.now() / 1000) - windowSeconds;
   const out: any[] = [];
-  let cursor: any = null;
-  // Endpoint the current page is querying. We start on the caching proxy (fast,
-  // coalesced) but some of its upstream fullnodes have PRUNED old transaction
-  // events and return JSON-RPC -32603 "Could not find the referenced transaction
-  // events" mid-pagination. Before this fallback, that error silently halted
-  // the whole walk (json.result undefined -> break), making every kill older
-  // than the poison cursor invisible on 30d/ALL (Raw report 2026-07-12:
-  // "Michael JD" + earlier-world kills missing). blockvision retains full
-  // history, so on -32603 we permanently switch this walk to the fallback and
-  // RE-TRY the same cursor rather than giving up.
-  let endpoint = SUI_RPC;
-  let switchedToFallback = false;
-
+  let cursor: EventCursor | null = null;
   for (let page = 0; page < maxPages; page++) {
-    const body = {
-      jsonrpc: "2.0",
-      id: 1,
-      method: "suix_queryEvents",
-      // params: [filter, cursor, limit, descending]
-      // Server caps `limit` at 50 even when we ask higher.
-      params: [{ MoveEventType: eventType }, cursor, 50, true],
-    };
-    let json: any;
-    try {
-      const res = await rpcFetchWithRetry(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      json = await res.json();
-    } catch {
-      // Network failure on the proxy: try the fallback once before giving up.
-      if (!switchedToFallback) {
-        switchedToFallback = true;
-        endpoint = SUI_RPC_FALLBACK;
-        page--; // retry the same cursor on the fallback
-        continue;
-      }
-      break; // fallback also failed; return what we have
-    }
-    // Pruned-tx / referenced-events error: the current upstream can't serve this
-    // cursor. Switch to the full-history fallback and retry the SAME cursor.
-    if (json?.error && !switchedToFallback) {
-      switchedToFallback = true;
-      endpoint = SUI_RPC_FALLBACK;
-      page--; // retry the same cursor on the fallback
-      continue;
-    }
-    const result = json?.result;
-    if (!result || !Array.isArray(result.data)) break;
+    const result = await readEventPage(eventType, cursor, 50, true);
 
     let pageHasOldEvent = false;
     for (const e of result.data) {
@@ -959,20 +911,9 @@ async function fetchExposedAssemblies(): Promise<ExposedAssembly[]> {
   // one request at a time — cursor depends on previous response).
   const results: ExposedAssembly[] = [];
   const seen = new Set<string>();
-  let cursor: string | null = null;
+  let cursor: EventCursor | null = null;
   do {
-    const res = await rpcFetchWithRetry(SUI_RPC, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        jsonrpc: "2.0", id: 1,
-        method: "suix_queryEvents",
-        params: [{ MoveEventType: `${WORLD_PKG}::location::LocationRevealedEvent` }, cursor, 100, false],
-      }),
-    });
-    const json = await res.json() as {
-      result: { data: Array<{ parsedJson: { assembly_id: string; solarsystem: string | number } }>; hasNextPage: boolean; nextCursor: string | null; };
-    };
+    const json: {result: Awaited<ReturnType<typeof readEventPage>>} = {result:await readEventPage(`${WORLD_PKG}::location::LocationRevealedEvent`,cursor,100,false)};
     for (const e of json.result.data) {
       const aId = e.parsedJson.assembly_id;
       const sysId = Number(e.parsedJson.solarsystem);
@@ -995,14 +936,9 @@ async function fetchExposedAssemblies(): Promise<ExposedAssembly[]> {
   let assemblyFailures = 0;
   await rpcPMap(results, async (entry) => {
     try {
-      const res = await rpcFetchWithRetry(SUI_RPC, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "sui_getObject", params: [entry.assemblyId, { showContent: true }] }),
-      });
-      const json = await res.json() as { result: { data?: { type?: string; content?: { fields?: { owner_cap_id?: string; type_id?: string; status?: any; metadata?: any } } } } };
-      const data = json?.result?.data;
-      const fields = data?.content?.fields as any;
+      const fields = await rpcGetObject(entry.assemblyId) as any;
+      if (fields._deleted) return;
+      const data = { type: fields._type };
       const capId = fields?.owner_cap_id;
       if (capId) { ownerCapMap.set(entry.assemblyId, capId); }
       if (fields?.type_id) entry.assemblyTypeId = fields.type_id;
@@ -1048,12 +984,9 @@ async function fetchExposedAssemblies(): Promise<ExposedAssembly[]> {
   let capFailures = 0;
   await rpcPMap(capIds, async (capId) => {
     try {
-      const res = await rpcFetchWithRetry(SUI_RPC, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jsonrpc:"2.0", id:1, method:"sui_getObject", params:[capId, {showOwner:true}] }),
-      });
-      const json = await res.json() as { result: { data?: { owner?: { AddressOwner?: string } } } };
-      const owner = json?.result?.data?.owner?.AddressOwner;
+      const fields = await rpcGetObject(capId);
+      const rawOwner = fields._owner as { AddressOwner?: string; ObjectOwner?: string } | undefined;
+      const owner = rawOwner?.ObjectOwner ?? rawOwner?.AddressOwner;
       if (owner) capOwnerMap.set(capId, owner);
     } catch {
       capFailures++;
@@ -1069,12 +1002,8 @@ async function fetchExposedAssemblies(): Promise<ExposedAssembly[]> {
   let charFailures = 0;
   await rpcPMap(charAddresses, async (addr) => {
     try {
-      const res = await rpcFetchWithRetry(SUI_RPC, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jsonrpc:"2.0", id:1, method:"sui_getObject", params:[addr, {showContent:true}] }),
-      });
-      const json = await res.json() as { result: { data?: { content?: { fields?: { key?: { fields?: { item_id?: string } } } } } } };
-      const itemId = json?.result?.data?.content?.fields?.key?.fields?.item_id;
+      const fields = await rpcGetObject(addr);
+      const itemId = (fields.key as {fields?:{item_id?:string}} | undefined)?.fields?.item_id;
       if (itemId) charItemIdMap.set(addr, itemId);
     } catch {
       charFailures++;
@@ -1095,6 +1024,7 @@ async function fetchExposedAssemblies(): Promise<ExposedAssembly[]> {
     }
   }
 
+  if (assemblyFailures || capFailures || charFailures) throw Error("Exposed assembly details unavailable. Retry.");
   return results;
 }
 

@@ -35,6 +35,9 @@ importers:
       '@types/three':
         specifier: ^0.183.1
         version: 0.183.1
+      '@wallet-standard/ui':
+        specifier: 1.0.3
+        version: 1.0.3
       react:
         specifier: ^19.2.4
         version: 19.2.4

@@ -1,3 +1,4 @@
+import { prepareReviewedTransaction, confirmReviewedResult } from "../lib/transactionOutcome";
 /** Permissionless current-world seeding. A gift is not a wager or an investment. */
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -111,6 +112,8 @@ export function HouseDonatePanel({
       if (sessionStorage.getItem("cradle.casino.donation.pending"))
         throw Error("Another donation attempt needs review before signing.");
       assertCycleCompatible(tx);
+      const reviewed = await prepareReviewedTransaction(tx, addr, { client: dAppKit.stores.$currentClient.get() });
+      if (dAppKit.stores.$connection.get().account !== signerAccount || dAppKit.stores.$currentNetwork.get() !== "testnet") throw Error("Wallet changed. Review again.");
       const marker = `${formatDonation(raw)} $EVE · ${addr} · ${new Date().toISOString()} · ${crypto.randomUUID()}`;
       attemptMarker = marker;
       // Save BEFORE opening the wallet. Reloads must not silently repeat an uncertain gift.
@@ -118,7 +121,7 @@ export function HouseDonatePanel({
       setPending(marker);
       attempted = true;
       const result = await dAppKit.signAndExecuteTransaction({
-        transaction: tx,
+        transaction: reviewed.transaction,
         account: signerAccount,
         network: "testnet",
       });
@@ -126,6 +129,8 @@ export function HouseDonatePanel({
         attempted = false;
         finishAttempt();
       }
+      confirmReviewedResult(result, reviewed);
+      if (dAppKit.stores.$connection.get().account !== signerAccount || dAppKit.stores.$currentNetwork.get() !== "testnet") throw Error("Wallet changed after submission. Check original wallet activity.");
       const digest = donationReceipt(result);
       confirmed = true;
       setReceipt({ digest, amount: formatDonation(raw), address: addr });

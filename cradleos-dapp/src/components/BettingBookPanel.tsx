@@ -1,3 +1,4 @@
+import { prepareReviewedTransaction, confirmReviewedResult } from "../lib/transactionOutcome";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueries } from "@tanstack/react-query";
 import { useDAppKit } from "@mysten/dapp-kit-react";
@@ -165,6 +166,8 @@ function PriceRewardBook({
         throw Error("Wallet changed. Review again.");
       if (readPending()) throw Error("Review the pending transaction first.");
       assertCycleCompatible(tx);
+      const reviewed = await prepareReviewedTransaction(tx, addr, { client: kit.stores.$currentClient.get() });
+      if (kit.stores.$connection.get().account !== signerAccount || kit.stores.$currentNetwork.get() !== "testnet") throw Error("Wallet changed. Review again.");
       marker = JSON.stringify({
         id: crypto.randomUUID(),
         book: cfg.bookId,
@@ -176,7 +179,7 @@ function PriceRewardBook({
       setPending(marker);
       attempted = true;
       const result = await kit.signAndExecuteTransaction({
-        transaction: tx,
+        transaction: reviewed.transaction,
         account: signerAccount,
         network: "testnet",
       });
@@ -184,6 +187,8 @@ function PriceRewardBook({
         attempted = false;
         clearMarker(marker);
       }
+      confirmReviewedResult(result, reviewed);
+      if (kit.stores.$connection.get().account !== signerAccount || kit.stores.$currentNetwork.get() !== "testnet") throw Error("Wallet changed after submission. Check original wallet activity.");
       const digest = bookReceipt(result);
       clearMarker(marker);
       if (mounted.current) {

@@ -1,0 +1,25 @@
+{
+  "scope": "cache metadata and method names only; no credentials or account data copied",
+  "cache": [
+    {
+      "file": "1ea2.cache",
+      "bytes": 6394,
+      "sha256": "054fc7b04dde72a56d32761a6238cd716624f8bc8e30d97a6f48ebe6327cb0e5",
+      "modified": 1796245982.9642653,
+      "methodNames": [
+        "GetOldStationData"
+      ],
+      "decoded": false
+    },
+    {
+      "file": "6af6.cache",
+      "bytes": 200196,
+      "sha256": "aa3dd3a5bbefb581336d97edc191b7d3b502e53d9a29a9b4dfadbfda1fab1adf",
+      "modified": 1796245984.988681,
+      "methodNames": [
+        "GetAverageMarketPrices"
+      ],
+      "decoded": false
+    }
+  ]
+}

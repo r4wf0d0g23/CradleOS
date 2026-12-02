@@ -1,0 +1,172 @@
+[
+  {
+    "file": "cradleos-dapp/src/lib.ts",
+    "line": 320,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/lib.ts",
+    "line": 467,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/lib.ts",
+    "line": 485,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/lib.ts",
+    "line": 572,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/lib.ts",
+    "line": 721,
+    "method": "sui_multiGetObjects"
+  },
+  {
+    "file": "cradleos-dapp/src/lib.ts",
+    "line": 746,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/lib.ts",
+    "line": 2550,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/lib.ts",
+    "line": 3974,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/lib.ts",
+    "line": 4009,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/lib.ts",
+    "line": 4158,
+    "method": "sui_multiGetObjects"
+  },
+  {
+    "file": "cradleos-dapp/src/lib.ts",
+    "line": 4242,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/lib.ts",
+    "line": 4281,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/lib.ts",
+    "line": 4956,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/lib.ts",
+    "line": 4982,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/lib.ts",
+    "line": 5192,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/lib.ts",
+    "line": 5256,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/lib.ts",
+    "line": 5305,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/lib.ts",
+    "line": 5350,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/lib.ts",
+    "line": 5403,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/components/AssetLedgerPanel.tsx",
+    "line": 56,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/components/AssetLedgerPanel.tsx",
+    "line": 93,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/components/KillCardModal.tsx",
+    "line": 262,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/components/InheritancePanel.tsx",
+    "line": 527,
+    "method": "sui_getTransactionBlock"
+  },
+  {
+    "file": "cradleos-dapp/src/components/TribeHierarchyPanel.tsx",
+    "line": 150,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/components/TribeHierarchyPanel.tsx",
+    "line": 182,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/components/ElectionCreatorWizard.tsx",
+    "line": 989,
+    "method": "sui_getTransactionBlock"
+  },
+  {
+    "file": "cradleos-dapp/src/components/AnnouncementPanel.tsx",
+    "line": 380,
+    "method": "sui_getTransactionBlock"
+  },
+  {
+    "file": "cradleos-dapp/src/components/TribeVaultPanel.tsx",
+    "line": 94,
+    "method": "sui_getTransactionBlock"
+  },
+  {
+    "file": "cradleos-dapp/src/components/TribeDexPanel.tsx",
+    "line": 70,
+    "method": "sui_getTransactionBlock"
+  },
+  {
+    "file": "cradleos-dapp/src/components/GateProfilePanel.tsx",
+    "line": 381,
+    "method": "sui_getTransactionBlock"
+  },
+  {
+    "file": "cradleos-dapp/src/components/GateProfilePanel.tsx",
+    "line": 399,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/components/RegistryPanel.tsx",
+    "line": 171,
+    "method": "sui_getTransactionBlock"
+  },
+  {
+    "file": "cradleos-dapp/src/components/RecruitingPanel.tsx",
+    "line": 229,
+    "method": "sui_getObject"
+  },
+  {
+    "file": "cradleos-dapp/src/components/RecruitingPanel.tsx",
+    "line": 1093,
+    "method": "sui_getTransactionBlock"
+  }
+]

@@ -1,0 +1,41 @@
+{
+  "at": "2026-12-02T21:25:26.722Z",
+  "scope": "source hook mutation body; UI plumbing mocks, no real wallet or transaction",
+  "results": [
+    {
+      "scenario": "success",
+      "calls": 1,
+      "retry": false,
+      "outcome": "success",
+      "pass": true
+    },
+    {
+      "scenario": "502",
+      "calls": 1,
+      "retry": false,
+      "outcome": "502 Bad Gateway",
+      "pass": true
+    },
+    {
+      "scenario": "changedAccount",
+      "calls": 1,
+      "retry": false,
+      "outcome": "Wallet changed after submission. Check original wallet activity.",
+      "pass": true
+    },
+    {
+      "scenario": "entityProtocol",
+      "calls": 0,
+      "retry": false,
+      "outcome": "Sponsored action unavailable for this wallet version.",
+      "pass": true
+    },
+    {
+      "scenario": "wrongTenant",
+      "calls": 0,
+      "retry": false,
+      "outcome": "Unsupported network or tenant.",
+      "pass": true
+    }
+  ]
+}

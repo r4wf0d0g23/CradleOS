@@ -1,0 +1,46 @@
+{
+  "at": "2026-12-02T21:18:59.046Z",
+  "http": 200,
+  "body": {
+    "data": {
+      "vault": {
+        "nodes": [
+          {
+            "address": "0x7de97558d5f18b2f126d1df06f14ec4a1e71ad85af4f27d252935a8686c2bc96",
+            "version": 973168192,
+            "asMoveObject": {
+              "contents": {
+                "type": {
+                  "repr": "0x2581b5d820e604306efa2604970387055e20830f9e3b424b7fed3f78e68361a6::tribe_vault::TribeVault"
+                },
+                "json": {
+                  "id": "0x7de97558d5f18b2f126d1df06f14ec4a1e71ad85af4f27d252935a8686c2bc96",
+                  "tribe_id": 1000167,
+                  "founder": "0x43ed2d07cb4e8b27357b646ef2b4ccda5ac1e1a3771d1f4a980e63940a5484fb",
+                  "coin_name": "Test",
+                  "coin_symbol": "TTT",
+                  "total_supply": "0",
+                  "balances": {
+                    "id": "0xc7625e6dcd8528cb108d18af478a3943ece23aabd5c839ef49e171161f567e02",
+                    "size": "0"
+                  },
+                  "registered_infra": {
+                    "id": "0xb0bf7cbf42e9b3cb4b9301e19b5e05a3a7553d58e275b25da0b7ecd5e02efa23",
+                    "size": "0"
+                  },
+                  "infra_credits": "0"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "treasury": {
+        "nodes": []
+      },
+      "corp": {
+        "nodes": []
+      }
+    }
+  }
+}

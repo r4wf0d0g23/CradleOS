@@ -1,0 +1,17 @@
+import fs from 'node:fs/promises';
+import { readLegacyObject } from '../../cradleos-dapp/src/lib/supportedObjectRead';
+import { readCoinHoldings, readAddressBalance, readRegisteredAddresses } from '../../cradleos-dapp/src/lib/accountRead';
+import { readEventPage } from '../../cradleos-dapp/src/lib/eventRead';
+import { CURRENT_EVE_COIN_TYPE } from '../../cradleos-dapp/src/lib/cycle';
+const before = JSON.parse(await fs.readFile(new URL('./implementation-read-probe.json',import.meta.url),'utf8'));
+const vault=before.body.data.vault.nodes[0].asMoveObject.contents.json;
+const results:any = { at:new Date().toISOString(), reads:{} };
+const tryRead = async (name:string,fn:()=>Promise<unknown>) => {try {results.reads[name]={ok:true,data:await fn()};}catch(e){results.reads[name]={ok:false,error:String(e)}}};
+await tryRead('clock',()=>readLegacyObject('0x6'));
+await tryRead('node',()=>readLegacyObject('0x00059da80161ab3101c92df467fd4e666ec59dfd0d327bbd7534c970bd811e9d'));
+await tryRead('events',()=>readEventPage('0x7be18d6294e533bedd9a5d70a96ce8d9d4b87a7c74188ba65d3fe966bbed9d92::killmail::KillmailCreatedEvent',null,3,true));
+await tryRead('memberBalance',()=>readAddressBalance(vault.balances.id,'0x1',vault.id));
+await tryRead('registeredInfra',async()=>[...await readRegisteredAddresses(vault.registered_infra.id,vault.id)]);
+await tryRead('emptyEveCoins',()=>readCoinHoldings('0x1',CURRENT_EVE_COIN_TYPE));
+await fs.writeFile(new URL('./live-read-probe.json',import.meta.url),JSON.stringify(results,null,2)+'\n');
+console.log(JSON.stringify(Object.fromEntries(Object.entries(results.reads).map(([k,v]:any)=>[k,{ok:v.ok,error:v.error}]))));

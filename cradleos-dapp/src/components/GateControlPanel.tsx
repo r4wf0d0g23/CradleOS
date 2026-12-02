@@ -1,6 +1,7 @@
+import { useCompatibleSponsoredTransaction } from "../lib/walletCapabilities";
 import { useEffect, useRef, useState } from "react";
 import { useCurrentAccount, useDAppKit } from "@mysten/dapp-kit-react";
-import { useSponsoredTransaction } from "@evefrontier/dapp-kit";
+
 import { CurrentAccountSigner } from "../lib/cycleSigner";
 import { readStructureSnapshot, type StructureSnapshot } from "../lib/structureRead";
 import { GATE_DEPLOYMENT } from "../lib/gateDeployment";
@@ -19,7 +20,7 @@ const parts=(s:string)=>s.trim()?s.trim().split(/[\s,]+/):[];
 const durations=[[0,"Off"],[3600000,"1 hour"],[86400000,"1 day"],[604800000,"7 days"],[2592000000,"30 days"]] as const;
 
 export function GateControlPanel({ onEvents }: { onEvents?: (gateId: string) => void } = {}) {
-  const account=useCurrentAccount(), kit=useDAppKit(), {mutateAsync:send}=useSponsoredTransaction();
+  const account=useCurrentAccount(), kit=useDAppKit(), {mutateAsync:send}=useCompatibleSponsoredTransaction();
   const address=account?.address??"";
   const [owned,setOwned]=useState<StructureSnapshot|null>(null),[routes,setRoutes]=useState<GateRoute[]>([]),
     [selected,setSelected]=useState(""),[refresh,setRefresh]=useState(0),[loading,setLoading]=useState(false),

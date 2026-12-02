@@ -246,9 +246,9 @@ function DexDashboard({
   const [postErr, setPostErr] = useState<string | null>(null);
   const [postBusy, setPostBusy] = useState(false);
 
-  const { data: myBalance } = useQuery<number>({
+  const { data: myBalance, isError: balanceError } = useQuery<number>({
     queryKey: ["myVaultBalance", vault.balancesTableId, account?.address],
-    queryFn: () => account && vault.balancesTableId ? fetchMemberBalance(vault.balancesTableId, account.address) : Promise.resolve(0),
+    queryFn: () => account && vault.balancesTableId ? fetchMemberBalance(vault.balancesTableId, account.address, vault.objectId) : Promise.resolve(0),
     enabled: !!account?.address && !!vault.balancesTableId,
     staleTime: 15_000,
   });
@@ -283,13 +283,13 @@ function DexDashboard({
   const lastPrice = dex.lastPrice > 0 ? dex.lastPrice.toLocaleString() : "—";
 
   // EVE balance for the connected wallet
-  const { data: eveData } = useQuery({
+  const { data: eveData, isError: eveError } = useQuery({
     queryKey: ["eveBalance", account?.address],
     queryFn: () => account ? fetchEveBalance(account.address) : Promise.resolve({ balance: 0, coinId: null, allCoinIds: [] }),
     enabled: !!account?.address,
     staleTime: 15_000,
   });
-  const eveBalance = eveData?.balance ?? 0;
+  const eveBalance = eveError ? "Unavailable" : eveData ? eveData.balance.toLocaleString() : "—";
 
   return (
     <div>
@@ -328,12 +328,12 @@ function DexDashboard({
         />
         <StatBox
           label="YOUR BALANCE"
-          value={fmtToken(myBalance ?? 0)}
+          value={(balanceError ? "Unavailable" : myBalance === undefined ? "—" : fmtToken(myBalance))}
           sub={vault.coinSymbol}
         />
         <StatBox
           label="YOUR EVE"
-          value={eveBalance.toLocaleString()}
+          value={eveBalance}
           sub="CradleCoin"
         />
       </div>
@@ -369,7 +369,7 @@ function DexDashboard({
         <div style={{ color: "#FF4700", fontWeight: 600, fontSize: "13px", marginBottom: "10px" }}>
           ↓ Post Sell Order
           <span style={{ color: "rgba(175,175,155,0.55)", fontWeight: 400, fontSize: "11px", marginLeft: "8px" }}>
-            your balance: {fmtToken(myBalance ?? 0)} {vault.coinSymbol}
+            your balance: {(balanceError ? "Unavailable" : myBalance === undefined ? "—" : fmtToken(myBalance))} {vault.coinSymbol}
           </span>
         </div>
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
@@ -420,7 +420,7 @@ function DexDashboard({
             <button
               className="accent-button"
               onClick={handlePost}
-              disabled={postBusy || !sellAmt || !sellPrice || parseInt(sellAmt) <= 0 || parseInt(sellAmt) > (myBalance ?? 0)}
+              disabled={balanceError || myBalance === undefined || postBusy || !sellAmt || !sellPrice || parseInt(sellAmt) <= 0 || parseInt(sellAmt) > (myBalance ?? 0)}
               style={{
                 padding: "7px 20px", fontSize: "13px",
                 background: "#181818", borderColor: "#FF470040", color: "#FF4700",

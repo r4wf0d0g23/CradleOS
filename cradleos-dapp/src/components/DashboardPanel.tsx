@@ -1,3 +1,4 @@
+import { useCompatibleSponsoredTransaction } from "../lib/walletCapabilities";
 import { cycleCacheKey } from "../lib/cycleCache";
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -8,7 +9,7 @@ import { LinksPanel } from "./LinksPanel";
 import { CurrentAccountSigner } from "../lib/cycleSigner";
 import { SERVER_ENV, CRADLEOS_PKG, CRADLEOS_ORIGINAL, CLOCK, SUI_TESTNET_RPC } from "../constants";
 import { Transaction } from "@mysten/sui/transactions";
-import { useSponsoredTransaction } from "@evefrontier/dapp-kit";
+
 import { sponsoredGateLink } from "../lib/gateLink";
 import { gateOperationLock } from "../lib/gateControl";
 import {
@@ -636,7 +637,7 @@ function TopologyGraph({ groups, characterId, onRefresh }: { groups: LocationGro
   const isDelegated = (s: PlayerStructure) => delegationState.get(s.objectId) ?? false;
 
   // Gate link/unlink via EVE Vault sponsored transaction
-  const { mutateAsync: sendSponsoredTx } = useSponsoredTransaction();
+  const { mutateAsync: sendSponsoredTx } = useCompatibleSponsoredTransaction();
   const [gateActionState, setGateActionState] = useState<{ gateId: string; status: string } | null>(null);
 
   // Get all owned unlinked gates for destination selection

@@ -1,3 +1,5 @@
+import { sponsoredGateLink } from "../lib/gateLink";
+import { useCompatibleSponsoredTransaction } from "../lib/walletCapabilities";
 /**
  * GatePolicyPanel — Tribe gate access control.
  *
@@ -17,8 +19,7 @@ import { useCurrentAccount } from "@mysten/dapp-kit-react";
 import { CurrentAccountSigner } from "../lib/cycleSigner";
 import { useVerifiedAccountContext } from "../contexts/VerifiedAccountContext";
 import { useDevOverrides } from "../contexts/DevModeContext";
-import { useSponsoredTransaction, SponsoredTransactionActions, Assemblies } from "@evefrontier/dapp-kit";
-import type { AssemblyType } from "@evefrontier/dapp-kit";
+import { SponsoredTransactionActions } from "@evefrontier/dapp-kit";
 import {
   fetchCharacterTribeId, fetchTribeVault, getCachedVaultId, discoverVaultIdForTribe,
   fetchGatePolicy, fetchGateDelegations, fetchTribeClaim,
@@ -42,7 +43,7 @@ import {
   type TribeVaultState, type GatePolicyState, type GateDelegationObj, type RegisteredTribe,
   type PlayerStructure,
 } from "../lib";
-import { CLOCK, SERVER_ENV } from "../constants";
+import { CLOCK } from "../constants";
 import { translateTxError } from "../lib/txError";
 import { CharacterAutocomplete } from "./CharacterAutocomplete";
 import { useCharacterDirectory, findCharacterById } from "../lib/characterDirectory";
@@ -60,6 +61,7 @@ const LEVEL_COLORS: Record<number, string> = {
 function short(addr: string) { return addr ? `${addr.slice(0, 8)}…${addr.slice(-6)}` : ""; }
 
 export function GatePolicyPanel() {
+  const dAppKit = useDAppKit();
   const { account: _acct } = useVerifiedAccountContext();
   const { overrideAccount, overrideTribeId } = useDevOverrides();
   const account = overrideAccount(_acct);
@@ -67,7 +69,7 @@ export function GatePolicyPanel() {
   const [policyTab, setPolicyTab] = useState<"tribe" | "personal">("tribe");
 
   // ── Gate Linking ───────────────────────────────────────────────────────────
-  const { mutateAsync: sendSponsoredTx } = useSponsoredTransaction();
+  const { mutateAsync: sendSponsoredTx } = useCompatibleSponsoredTransaction();
   const [myGates, setMyGates] = useState<PlayerStructure[]>([]);
   const [gateActionState, setGateActionState] = useState<{ gateId: string; status: string } | null>(null);
 
@@ -86,14 +88,6 @@ export function GatePolicyPanel() {
     const isLink = action === SponsoredTransactionActions.LINK_SMART_GATE;
     setGateActionState({ gateId: gate.objectId, status: `${isLink ? "Linking" : "Unlinking"} via EVE Vault…` });
 
-    const makeAssembly = () => ({
-      item_id: Number(gate.gameItemId),
-      type: Assemblies.SmartGate, id: gate.objectId, dappURL: undefined,
-      name: gate.displayName, state: gate.isOnline ? "online" : "anchored",
-      ownerId: rawAccount?.address ?? "",
-      gate: { linked: !!gate.linkedGateId, destinationId: gate.linkedGateId, inRange: [], isParentNodeOnline: gate.isOnline },
-    } as unknown as AssemblyType<Assemblies.SmartGate>);
-
     const onSuccess = (digest?: string) => {
       setGateActionState({ gateId: gate.objectId, status: `✓ Done${digest ? ` — tx: ${digest.slice(0, 12)}…` : ""}` });
       setTimeout(() => {
@@ -110,15 +104,13 @@ export function GatePolicyPanel() {
     };
 
     try {
-      // Try to get EVE Vault JWT from sessionStorage for direct API call
-      // EVE Vault's txb endpoint has CORS restrictions — must go through extension background.js
-      // The useSponsoredTransaction hook routes through EVE Vault's message passing system
-
-      // Fallback: EVE Vault hook handles everything
-      // Note: requires wallet to be fully connected (not just installed) on this page
-      // 2026-07-08: tenant was hardcoded "utopia" — wrong on Stillness builds.
-      const result = await sendSponsoredTx({ txAction: action, assembly: makeAssembly(), tenant: SERVER_ENV });
-      onSuccess(result.digest);
+      const address = rawAccount?.address;
+      if (!address) throw Error("Connect EVE Vault.");
+      const current = () => {
+        if (dAppKit.stores.$connection.get().account?.address !== address || dAppKit.stores.$currentNetwork.get() !== 'testnet') throw Error('Wallet changed. Review again.');
+      };
+      const digest = await sponsoredGateLink(gate.objectId, address, !isLink, sendSponsoredTx, current);
+      onSuccess(digest);
     } catch (e) {
       onError(e);
     }

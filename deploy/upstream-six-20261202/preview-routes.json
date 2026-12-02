@@ -1,0 +1,66 @@
+{
+  "base": "http://127.0.0.1:5383",
+  "checks": [
+    {
+      "width": 1440,
+      "path": "/#/query",
+      "text": "Cycle 7 · Vestiges · Patch notes ↗\n← HOME\nCASINO\nARCADE\nMY TURRETS\nINTEL\nEVENTS\nKNOWN SPACE\nORIGINS\nQUERY\nGAMEDATA\nDAPPS\nChain Query\nSTILLNESS (Live)\nRider\nTribe\nType a name to search, or * to list all.\n◉ 19 verified wallets · 30d",
+      "headings": [],
+      "rendered": true
+    },
+    {
+      "width": 1440,
+      "path": "/#/intel",
+      "text": "Cycle 7 · Vestiges · Patch notes ↗\n← HOME\nCASINO\nARCADE\nMY TURRETS\nINTEL\nEVENTS\nKNOWN SPACE\nORIGINS\nQUERY\nGAMEDATA\nDAPPS\nKILL FEED\nINFRASTRUCTURE\nSECURITY\nWINDOW\n1H\n24H\n7D\n30D\nALL\n↻ REFRESH\n37 kills covering last 24 hours\n16 ship\n21 structure\nFETCHED 2026-12-02 21:28 UTC\nALL\nSHIP\nSTRUCTURE\nALL TRIBES (6)\n[51112] goken Corporation\n[AWAR] Algorithmic Warfare\n[CAFR] Clan Auralis\n[CO86] Clonebank 86\n[EIDLN] Eidolon Protocol\n[MYKA] Mykaltiners\nTIME\nTYPE\nKILLER\nVICTIM\nLOCATION\n5h\nSHP\nownag3\nCO86\nkille",
+      "headings": [],
+      "rendered": true
+    },
+    {
+      "width": 1440,
+      "path": "/#/gates",
+      "text": "Cycle 7 · Vestiges · Patch notes ↗\n← HOME\nCASINO\nARCADE\nMY TURRETS\nINTEL\nEVENTS\nKNOWN SPACE\nORIGINS\nQUERY\nGAMEDATA\nDAPPS\n⚓\nWallet required\nConnect EVE Vault to access tribe features.\nConnect EVE Vault\n◉ 19 verified wallets · 30d",
+      "headings": [],
+      "rendered": true
+    },
+    {
+      "width": 1440,
+      "path": "/#/gamedata",
+      "text": "Cycle 7 · Vestiges · Patch notes ↗\n← HOME\nCASINO\nARCADE\nMY TURRETS\nINTEL\nEVENTS\nKNOWN SPACE\nORIGINS\nQUERY\nGAMEDATA\nDAPPS\nGame Data\nStillness · Cycle 7 · Build 3693609 · 2026-11-11\n\n188 schemas · 185 traits · 215 properties · Patch 0.7.6.3\n\nItems\nSchemas\nTraits\nProperties\nClient text\nEvents\nChanges\nIcons\nSources\nReference items\nAll client types\nAll\nAsteroid\nCategory 11\nCategory 2\nCategory 20\nCategory 2160\nCategory 2162\nCharge\nCommodity\nDeployable\nMaterial\nModule\nShip\n\n768 matches · Client catalog",
+      "headings": [
+        "Game Data"
+      ],
+      "rendered": true
+    },
+    {
+      "width": 390,
+      "path": "/#/query",
+      "text": "Cycle 7 · Vestiges · Patch notes ↗\n← HOME\nCASINO\nARCADE\nMY TURRETS\nINTEL\nEVENTS\nKNOWN SPACE\nORIGINS\nQUERY\nGAMEDATA\nDAPPS\nChain Query\nSTILLNESS (Live)\nRider\nTribe\nType a name to search, or * to list all.\n◉ 19 verified wallets · 30d",
+      "headings": [],
+      "rendered": true
+    },
+    {
+      "width": 390,
+      "path": "/#/intel",
+      "text": "Cycle 7 · Vestiges · Patch notes ↗\n← HOME\nCASINO\nARCADE\nMY TURRETS\nINTEL\nEVENTS\nKNOWN SPACE\nORIGINS\nQUERY\nGAMEDATA\nDAPPS\nKILL FEED\nINFRASTRUCTURE\nSECURITY\nWINDOW\n1H\n24H\n7D\n30D\nALL\n↻ REFRESH\n37 kills covering last 24 hours\n16 ship\n21 structure\nFETCHED 2026-12-02 21:29 UTC\nALL\nSHIP\nSTRUCTURE\nALL TRIBES (6)\n[51112] goken Corporation\n[AWAR] Algorithmic Warfare\n[CAFR] Clan Auralis\n[CO86] Clonebank 86\n[EIDLN] Eidolon Protocol\n[MYKA] Mykaltiners\nTIME\nTYPE\nKILLER\nVICTIM\nLOCATION\n5h\nSHP\nownag3\nCO86\nkille",
+      "headings": [],
+      "rendered": true
+    },
+    {
+      "width": 390,
+      "path": "/#/gates",
+      "text": "Cycle 7 · Vestiges · Patch notes ↗\n← HOME\nCASINO\nARCADE\nMY TURRETS\nINTEL\nEVENTS\nKNOWN SPACE\nORIGINS\nQUERY\nGAMEDATA\nDAPPS\n⚓\nWallet required\nConnect EVE Vault to access tribe features.\nConnect EVE Vault\n◉ 19 verified wallets · 30d",
+      "headings": [],
+      "rendered": true
+    },
+    {
+      "width": 390,
+      "path": "/#/gamedata",
+      "text": "Cycle 7 · Vestiges · Patch notes ↗\n← HOME\nCASINO\nARCADE\nMY TURRETS\nINTEL\nEVENTS\nKNOWN SPACE\nORIGINS\nQUERY\nGAMEDATA\nDAPPS\nGame Data\nStillness · Cycle 7 · Build 3693609 · 2026-11-11\n\n188 schemas · 185 traits · 215 properties · Patch 0.7.6.3\n\nItems\nSchemas\nTraits\nProperties\nClient text\nEvents\nChanges\nIcons\nSources\nReference items\nAll client types\nAll\nAsteroid\nCategory 11\nCategory 2\nCategory 20\nCategory 2160\nCategory 2162\nCharge\nCommodity\nDeployable\nMaterial\nModule\nShip\n\n768 matches · Client catalog",
+      "headings": [
+        "Game Data"
+      ],
+      "rendered": true
+    }
+  ],
+  "errors": []
+}

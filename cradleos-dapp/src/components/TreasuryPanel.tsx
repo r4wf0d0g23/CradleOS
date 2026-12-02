@@ -535,9 +535,9 @@ function TokenTelemetricsRow({ corpName }: { corpName: string }) {
     staleTime: 30_000,
   });
 
-  const { data: myBalance } = useQuery<number>({
+  const { data: myBalance, isError: balanceError } = useQuery<number>({
     queryKey: ["myVaultBalance", "treasury", vault?.objectId, account?.address],
-    queryFn: () => (vault && account) ? fetchMemberBalance(vault.balancesTableId, account.address) : 0,
+    queryFn: () => (vault && account) ? fetchMemberBalance(vault.balancesTableId, account.address, vault.objectId) : 0,
     enabled: !!vault?.balancesTableId && !!account?.address,
     staleTime: 15_000,
   });
@@ -578,7 +578,7 @@ function TokenTelemetricsRow({ corpName }: { corpName: string }) {
           sub={infraCredits > 0 ? `${cappedPct.toFixed(1)}% used` : "no infra registered"}
         />
         <StatBox label="ISSUABLE" value={fmtToken(issuable)} sub="remaining cap" />
-        <StatBox label="YOUR BALANCE" value={fmtToken(myBalance ?? 0)} sub={vault.coinSymbol} />
+        <StatBox label="YOUR BALANCE" value={(balanceError ? "Unavailable" : myBalance === undefined ? "—" : fmtToken(myBalance))} sub={vault.coinSymbol} />
       </div>
 
       {cv && (

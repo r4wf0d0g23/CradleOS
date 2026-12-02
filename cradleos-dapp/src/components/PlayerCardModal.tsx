@@ -1,7 +1,8 @@
+import { readEventPage, type EventCursor } from "../lib/eventRead";
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { SERVER_ENV, SUI_TESTNET_RPC, WORLD_PKG } from "../constants";
-import { fetchPlayerStructures, rpcFetchWithRetry, type LocationGroup } from "../lib";
+import { SERVER_ENV, WORLD_PKG } from "../constants";
+import { fetchPlayerStructures, type LocationGroup } from "../lib";
 import { type KillRecord } from "./KillCardModal";
 
 // ── Local kill-history fetcher (event-paginated, scoped to one player) ─────────
@@ -16,30 +17,11 @@ async function fetchPlayerKills(
 ): Promise<KillRecord[]> {
   const eventType = `${WORLD_PKG}::killmail::KillmailCreatedEvent`;
   const stopAt = Math.floor(Date.now() / 1000) - windowSeconds;
-  const SUI_RPC = SUI_TESTNET_RPC;
   const out: KillRecord[] = [];
-  let cursor: any = null;
+  let cursor: EventCursor | null = null;
 
   for (let page = 0; page < maxPages; page++) {
-    const body = {
-      jsonrpc: "2.0",
-      id: 1,
-      method: "suix_queryEvents",
-      params: [{ MoveEventType: eventType }, cursor, 50, true],
-    };
-    let json: any;
-    try {
-      const res = await rpcFetchWithRetry(SUI_RPC, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      json = await res.json();
-    } catch {
-      break;
-    }
-    const result = json?.result;
-    if (!result || !Array.isArray(result.data)) break;
+    const result = await readEventPage(eventType, cursor, 50, true);
 
     let pageHasOldEvent = false;
     for (const e of result.data) {
@@ -299,18 +281,21 @@ export function PlayerCardModal({
   // already has one. Default window: 7 days for a useful recent picture.
   const [lazyKills, setLazyKills] = useState<KillRecord[] | null>(null);
   const [lazyKillsLoading, setLazyKillsLoading] = useState(false);
+  const [lazyKillsError, setLazyKillsError] = useState(false);
   const needsLazyKills = allKills.length === 0;
 
   useEffect(() => {
     if (!needsLazyKills) return;
     let cancelled = false;
     setLazyKillsLoading(true);
+    setLazyKillsError(false);
+    setLazyKills(null);
     fetchPlayerKills(characterItemId, 7 * 86400, 60)
       .then((kills) => {
         if (!cancelled) setLazyKills(kills);
       })
       .catch(() => {
-        if (!cancelled) setLazyKills([]);
+        if (!cancelled) { setLazyKills(null); setLazyKillsError(true); }
       })
       .finally(() => {
         if (!cancelled) setLazyKillsLoading(false);
@@ -584,7 +569,7 @@ export function PlayerCardModal({
         <div style={{ padding: 14 }}>
           {/* Combat record */}
           <Section label={`${G.combat}  COMBAT RECORD${needsLazyKills ? "  (last 7 days)" : "  (current window)"}`}>
-            {lazyKillsLoading ? (
+            {needsLazyKills && lazyKillsError ? <div role="status">Combat record unavailable</div> : lazyKillsLoading ? (
               <div style={{ fontSize: 11, color: C.fgFaint, fontStyle: "italic" }}>
                 Scanning kill events from last 7 days…
               </div>

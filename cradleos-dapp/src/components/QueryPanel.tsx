@@ -1,10 +1,11 @@
+import { readEventPage } from "../lib/eventRead";
 /**
  * QueryPanel — Search characters and tribes by name.
  * Sources: Sui GraphQL (Character objects) + World API (tribes) + CoinLaunched events (CradleOS vaults)
  */
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { SUI_GRAPHQL, WORLD_PKG, CRADLEOS_ORIGINAL, SUI_TESTNET_RPC, SERVER_LABEL, SERVER_ENV } from "../constants";
+import { SUI_GRAPHQL, WORLD_PKG, CRADLEOS_ORIGINAL, SERVER_LABEL, SERVER_ENV } from "../constants";
 import { getTribes } from "../lib/dataClient";
 import { numish, isTribeOnActiveServer } from "../lib";
 import { PlayerCardModal } from "./PlayerCardModal";
@@ -230,12 +231,7 @@ async function fetchAllTribes(): Promise<TribeResult[]> {
 }
 
 async function fetchCradleOSVaults(): Promise<CradleOSVault[]> {
-  const res = await fetch(SUI_TESTNET_RPC, {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "suix_queryEvents",
-      params: [{ MoveEventType: `${CRADLEOS_ORIGINAL}::tribe_vault::CoinLaunched` }, null, 200, true] }),
-  });
-  const json = await res.json() as { result?: { data?: Array<{ parsedJson?: Record<string, unknown> }> } };
+  const json = { result: await readEventPage(`${CRADLEOS_ORIGINAL}::tribe_vault::CoinLaunched`, null, 200, true) };
   // Group by tribeId, prefer the newest event with a non-empty coin_name
   // (the canonical launch); fall back to newest empty event when none have
   // a name. Same pattern as fetchAllRegisteredTribes — see lib.ts.

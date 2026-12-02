@@ -1,0 +1,63 @@
+{
+  "at": "2026-12-02T21:23:29.360Z",
+  "probes": {
+    "/health": {
+      "status": 200,
+      "ok": true
+    },
+    "/docs/openapi.json": {
+      "status": 404,
+      "json": false
+    },
+    "/openapi.json": {
+      "status": 404,
+      "json": false
+    },
+    "/docs/doc.json": {
+      "status": 200,
+      "paths": [
+        "/config",
+        "/health",
+        "/v2/pod/verify",
+        "/v2/ships",
+        "/v2/ships/{id}",
+        "/v2/tribes",
+        "/v2/tribes/{id}",
+        "/v2/types",
+        "/v2/types/{id}"
+      ],
+      "schemas": [
+        "big.Int",
+        "models.ChainConfig",
+        "pod.Pod",
+        "pod.PodEntries",
+        "pod.PodValue",
+        "pod.PodValueType",
+        "routes.heatlhy",
+        "v2.detailedShipResponse",
+        "v2.detailedTribeResponse",
+        "v2.paginatedResponse",
+        "v2.paginationMetadata",
+        "v2.resistance",
+        "v2.shipCapacitor",
+        "v2.shipHealth",
+        "v2.shipHeat",
+        "v2.shipPhysics",
+        "v2.shipResistances",
+        "v2.shipResponse",
+        "v2.shipSlots",
+        "v2.tribeResponse",
+        "v2.typeResponse",
+        "v2.verifyResponse"
+      ]
+    },
+    "/v2/types?limit=1000": {
+      "status": 200,
+      "shape": [
+        "data",
+        "metadata"
+      ],
+      "count": 538
+    }
+  }
+}
