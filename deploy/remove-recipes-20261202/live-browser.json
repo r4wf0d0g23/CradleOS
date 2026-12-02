@@ -1,0 +1,88 @@
+{
+  "base": "https://cradleos.io",
+  "checks": [
+    {
+      "width": 1440,
+      "path": "/",
+      "recipesAbsent": true,
+      "gameData": false
+    },
+    {
+      "width": 1440,
+      "path": "/#/recipes",
+      "recipesAbsent": true,
+      "gameData": true
+    },
+    {
+      "width": 1440,
+      "path": "/#/industry",
+      "recipesAbsent": true,
+      "gameData": true
+    },
+    {
+      "width": 1440,
+      "path": "/recipes",
+      "recipesAbsent": true,
+      "gameData": true
+    },
+    {
+      "width": 1440,
+      "path": "/industry",
+      "recipesAbsent": true,
+      "gameData": true
+    },
+    {
+      "width": 1440,
+      "path": "/#/gamedata",
+      "recipesAbsent": true,
+      "gameData": true
+    },
+    {
+      "width": 1440,
+      "schemasAvailable": true,
+      "historicalRecipesNotFetched": true
+    },
+    {
+      "width": 390,
+      "path": "/",
+      "recipesAbsent": true,
+      "gameData": false
+    },
+    {
+      "width": 390,
+      "path": "/#/recipes",
+      "recipesAbsent": true,
+      "gameData": true
+    },
+    {
+      "width": 390,
+      "path": "/#/industry",
+      "recipesAbsent": true,
+      "gameData": true
+    },
+    {
+      "width": 390,
+      "path": "/recipes",
+      "recipesAbsent": true,
+      "gameData": true
+    },
+    {
+      "width": 390,
+      "path": "/industry",
+      "recipesAbsent": true,
+      "gameData": true
+    },
+    {
+      "width": 390,
+      "path": "/#/gamedata",
+      "recipesAbsent": true,
+      "gameData": true
+    },
+    {
+      "width": 390,
+      "schemasAvailable": true,
+      "historicalRecipesNotFetched": true
+    }
+  ],
+  "errors": []
+}

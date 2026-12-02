@@ -1,0 +1,18 @@
+{
+  "source": "cbba9c61e8cc55c022eedebaf0237c9cbb76ad0a",
+  "deployment": {
+    "Id": "18f86692-1f51-465c-a6ca-917588ac32a8",
+    "Environment": "Production",
+    "Branch": "main",
+    "Source": "cbba9c6",
+    "Deployment": "https://18f86692.cradleos-d75.pages.dev",
+    "Status": "42 seconds ago",
+    "Build": "https://dash.cloudflare.com/c9931cf81700e54630061f2fb036959b/pages/view/cradleos/18f86692-1f51-465c-a6ca-917588ac32a8"
+  },
+  "rollback": "5ac85279-7fc7-4e7c-99bd-d4763a9e5db7",
+  "browserChecks": 14,
+  "liveAssets": 15,
+  "immutableAssets": 15,
+  "review": "Independent inherited native source review PASS; Opus unavailable",
+  "scope": "Remove obsolete Recipes tab and planner entry points; legacy recipes/industry routes to Game Data. No contracts/backend/wallet/inventory changes."
+}
