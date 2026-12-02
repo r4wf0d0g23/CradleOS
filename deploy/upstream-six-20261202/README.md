@@ -25,10 +25,14 @@ Launcher already running at inspection; launcher window displays Stillness, Read
 
 Public World API health and docs fetched: nine published paths (config/health, pod verification, ships, tribes, types). No published runtime material-variant composition or character inventory endpoint in that schema. Existing supported chain reads provide public wallet/structure/ownership/events.
 
-Normal client cache metadata shows fresh GetOldStationData and GetAverageMarketPrices responses. Only method names/metadata/hashes inspected; payloads remain undecoded and may be inherited/internal data. Do not label them usable Frontier market prices. Game log currently contains session header only. No credential/session-token extraction, interception, memory injection or game automation used for integration.
+Normal client cache metadata shows fresh GetOldStationData and GetAverageMarketPrices responses. Only method names/metadata/hashes inspected; payloads remain undecoded and may be inherited/internal data. Do not label them usable Frontier market prices. Game log currently contains session header only. No credentials or session tokens used in probes or saved in release artifacts. No interception, memory injection or game automation used for integration.
 
 Next game checks after Raw reaches the character: view inventory/material detail/fitting/industry panels; compare observed variant IDs/properties, stack quantities and location with authorized public chain/API records; record source time and unknowns. Candidate CradleOS uses are a user-reviewed material inspector, cargo/fitting snapshot and discrepancy indicators. Do not publish private location/inventory or build automatic input/control loops from screen observations.
 
 ## Pre-release gates
 
 Full suite920/920 (76files); final scoped23tests; TypeScript/Vite build; Origins3tests; canon8checks; exact-app IOC CLEAN. Preview navigation14 + affected public-route8 checks at1440/390px, zero page errors; mobile Query screenshot inspected. Wallet-required Gates shows existing connection gate; no connected-wallet browser/signing claim. Independent final source review PASS. Native game still waiting at Hold to confirm; login/character gameplay remains pending Raw.
+
+## Live release
+
+Production **a0c58e64-bd56-41ba-88f1-02a656367188**, source **299553c**. Previous rollback **18f86692**. All15apex and15immutable asset hashes match dist. Live navigation14 and affected-route8 browser checks pass at1440/390px, zero page errors; live mobile Query screenshot inspected. Wallet-dependent views verified only at connection gate; synthetic signing tests are not a real wallet transaction. Release.json retains exact IDs and limits.

@@ -1,0 +1,48 @@
+{
+  "at": "2026-12-02T21:31:32.062Z",
+  "source": "299553c45e31495e12f3c1ccd1fd620c76c6a10d",
+  "checks": [
+    {
+      "origin": "https://cradleos.io",
+      "rootMatches": true,
+      "assets": [
+        {
+          "path": "/assets/app-DPA7CoBC.js",
+          "sha256": "9970a7f0256ebe128931b5c0323f315825a47e28fa3b9a6ae92fd202e19c112b",
+          "bytes": 2448978
+        },
+        {
+          "path": "/assets/activityTelemetry-D3-Jnl0P.js",
+          "sha256": "07e114df5afd66ee49f66d26172bdce249bea1fc602d80bf1798577b34147746",
+          "bytes": 1767
+        },
+        {
+          "path": "/assets/app-CTfJOo0l.css",
+          "sha256": "ce0c24b817c3e2d9f5538d8588cd2e930912acf9e169ca319f276469c1eeeec1",
+          "bytes": 927242
+        }
+      ]
+    },
+    {
+      "origin": "https://a0c58e64.cradleos-d75.pages.dev",
+      "rootMatches": true,
+      "assets": [
+        {
+          "path": "/assets/app-DPA7CoBC.js",
+          "sha256": "9970a7f0256ebe128931b5c0323f315825a47e28fa3b9a6ae92fd202e19c112b",
+          "bytes": 2448978
+        },
+        {
+          "path": "/assets/activityTelemetry-D3-Jnl0P.js",
+          "sha256": "07e114df5afd66ee49f66d26172bdce249bea1fc602d80bf1798577b34147746",
+          "bytes": 1767
+        },
+        {
+          "path": "/assets/app-CTfJOo0l.css",
+          "sha256": "ce0c24b817c3e2d9f5538d8588cd2e930912acf9e169ca319f276469c1eeeec1",
+          "bytes": 927242
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "source": "299553c",
+  "fullTests": {
+    "passed": 920,
+    "files": 76
+  },
+  "finalTargeted": 23,
+  "origins": 3,
+  "canon": 8,
+  "previewNavigation": 14,
+  "previewRoutes": 8,
+  "pageErrors": 0,
+  "checks": {
+    "tests.log": {
+      "sha256": "82b3f47594ae737ec327cc1349ea9b55711b7529a6a2f52126a43b6c5806398e",
+      "bytes": 284
+    },
+    "final-targeted.log": {
+      "sha256": "e3ed837bc945f01780208281f67e09ce270fd009cdcdd29f240a2d116581c582",
+      "bytes": 276
+    },
+    "build.log": {
+      "sha256": "d3599ebd64e49a9d277d5b45ad4c7141433280a987368811d7b041fa5a24627d",
+      "bytes": 10534
+    },
+    "origins.log": {
+      "sha256": "d57bdb6a3689523a5764a02a5b7f3d90ee18a0ef0e4c1f5d2fe58d81e5a5584a",
+      "bytes": 270
+    },
+    "canon.log": {
+      "sha256": "4e955c40c9a3d7dc5db799c9a91a88087c218ecd4524b16218cf330773c70283",
+      "bytes": 117
+    },
+    "ioc.log": {
+      "sha256": "d7710adb7aaa4f9881bb3e01a2396597d7d2f82ef65db5ca5ff757487449c8bb",
+      "bytes": 787
+    }
+  }
+}

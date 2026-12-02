@@ -1,0 +1,22 @@
+{
+  "source": "299553c45e31495e12f3c1ccd1fd620c76c6a10d",
+  "deploymentId": "a0c58e64-bd56-41ba-88f1-02a656367188",
+  "origin": "https://cradleos.io",
+  "immutable": "https://a0c58e64.cradleos-d75.pages.dev",
+  "rollbackDeploymentId": "18f86692-1f51-465c-a6ca-917588ac32a8",
+  "verification": {
+    "fullTestsPassed": 920,
+    "finalTargetedPassed": 23,
+    "publicAssetHashes": 15,
+    "immutableAssetHashes": 15,
+    "liveNavigationChecks": 14,
+    "liveAffectedRouteChecks": 8,
+    "browserPageErrors": 0
+  },
+  "scope": "compatible read/wallet/transaction hardening; modular adapters disabled",
+  "pending": [
+    "Stillness v1 deployment proof for variant/manifest/projected power UI activation",
+    "Raw entering character session for gameplay observations"
+  ],
+  "playerTransactionsSent": 0
+}
