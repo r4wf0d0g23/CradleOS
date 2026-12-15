@@ -9,7 +9,7 @@ module cradleos_casino::wheel {
     use sui::coin::{Self, Coin};
     use sui::event;
     use cradleos_casino::house::{Self, House};
-    use world::character::Character;
+    use core::entity::Entity;
 
     /// Segment multipliers in bps (10000 = 1x). 20 segments.
     const SEGMENTS: vector<u64> = vector[
@@ -42,7 +42,7 @@ module cradleos_casino::wheel {
     entry fun play<T>(
         house: &mut House<T>,
         r: &Random,
-        character: &Character,
+        character: &Entity,
         wager: Coin<T>,
         ctx: &mut TxContext,
     ) {

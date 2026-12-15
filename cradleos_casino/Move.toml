@@ -6,13 +6,13 @@ edition = "2024"
 [dependencies]
 # Sui framework is provided implicitly by the toolchain (system dependency).
 # sui::random, sui::coin, sui::balance, sui::event all live in sui-framework.
-# world: needed for the proof-of-character bet gate (v26, 2026-07-13). Every
-# wager requires an &Character owned by the sender, so throwaway/alt wallets
-# with no live game identity cannot play. Path resolves both in workspace
-# (frontier/cradleos_casino -> ../world-contracts/...) and on the DGX build host
-# (~/cradleos_casino -> ~/world-contracts/...).
-world = { local = "../world-contracts/contracts/world" }
+# core + character: the Cycle 8 world. Every wager requires the player's character
+# entity, and character::identity::owner must equal the sender, so wallets with no
+# live game identity cannot play. Pinned to world-contracts v1.1.31.
+core = { git = "https://github.com/evefrontier/world-contracts.git", subdir = "contracts/core", rev = "10a77a50d85fb1d431e4df808741034997c1a160" }
+character = { git = "https://github.com/evefrontier/world-contracts.git", subdir = "contracts/character", rev = "10a77a50d85fb1d431e4df808741034997c1a160" }
 
 
 [environments]
-testnet_stillness = "4c78adac"
+# "live" is the world-contracts name for the Stillness deployment on Sui testnet.
+live = "4c78adac"

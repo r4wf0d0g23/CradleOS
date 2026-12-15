@@ -19,7 +19,7 @@ module cradleos_casino::plinko {
     use sui::coin::{Self, Coin};
     use sui::event;
     use cradleos_casino::house::{Self, House};
-    use world::character::Character;
+    use core::entity::Entity;
 
     const EBadMode:     u64 = 2;
     const EBadCount:    u64 = 3;
@@ -66,7 +66,7 @@ module cradleos_casino::plinko {
     entry fun play<T>(
         house: &mut House<T>,
         r: &Random,
-        character: &Character,
+        character: &Entity,
         wager: Coin<T>,
         ctx: &mut TxContext,
     ) {
@@ -151,7 +151,7 @@ module cradleos_casino::plinko {
     entry fun play_mode<T>(
         house: &mut House<T>,
         r: &Random,
-        character: &Character,
+        character: &Entity,
         wager: Coin<T>,
         mode: u8,
         ctx: &mut TxContext,
@@ -203,7 +203,7 @@ module cradleos_casino::plinko {
     entry fun play_multi<T>(
         house: &mut House<T>,
         r: &Random,
-        character: &Character,
+        character: &Entity,
         wager: Coin<T>,
         mode: u8,
         count: u8,

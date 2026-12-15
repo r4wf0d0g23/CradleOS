@@ -30,7 +30,7 @@ module cradleos_casino::hilo {
     use sui::balance::{Self, Balance};
     use sui::event;
     use cradleos_casino::house::{Self, House};
-    use world::character::Character;
+    use core::entity::Entity;
 
     const ENotOwner:    u64 = 2;
     const EWrongHouse:  u64 = 3;
@@ -77,7 +77,7 @@ module cradleos_casino::hilo {
     entry fun play<T>(
         house: &mut House<T>,
         r: &Random,
-        character: &Character,
+        character: &Entity,
         wager: Coin<T>,
         higher: bool,
         ctx: &mut TxContext,
@@ -131,7 +131,7 @@ module cradleos_casino::hilo {
     entry fun start<T>(
         house: &mut House<T>,
         r: &Random,
-        character: &Character,
+        character: &Entity,
         wager: Coin<T>,
         ctx: &mut TxContext,
     ) {
@@ -269,7 +269,7 @@ module cradleos_casino::hilo {
             test_scenario::return_shared(r);
         };
         // settle: player sees the base (from event/object), calls a direction
-        // settle does NOT take &Character
+        // settle does NOT take the character &Entity
         test_scenario::next_tx(&mut sc, player);
         {
             let mut house = test_scenario::take_shared<House<SUI>>(&sc);

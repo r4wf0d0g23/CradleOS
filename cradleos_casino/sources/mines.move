@@ -23,7 +23,7 @@ module cradleos_casino::mines {
     use sui::balance::{Self, Balance};
     use sui::event;
     use cradleos_casino::house::{Self, House};
-    use world::character::Character;
+    use core::entity::Entity;
 
     // ── Errors ─────────────────────────────────────────────────────────────
     const ENotOwner:        u64 = 0;
@@ -131,7 +131,7 @@ module cradleos_casino::mines {
     entry fun start<T>(
         house: &mut House<T>,
         r: &Random,
-        character: &Character,
+        character: &Entity,
         wager: Coin<T>,
         mines: u8,
         ctx: &mut TxContext,

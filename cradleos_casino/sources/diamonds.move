@@ -16,7 +16,7 @@ module cradleos_casino::diamonds {
     use sui::coin::{Self, Coin};
     use sui::event;
     use cradleos_casino::house::{Self, House};
-    use world::character::Character;
+    use core::entity::Entity;
 
     const GEM_TYPES: u8 = 7;
     const DRAWS: u8 = 5;
@@ -74,7 +74,7 @@ module cradleos_casino::diamonds {
     entry fun play<T>(
         house: &mut House<T>,
         r: &Random,
-        character: &Character,
+        character: &Entity,
         wager: Coin<T>,
         ctx: &mut TxContext,
     ) {

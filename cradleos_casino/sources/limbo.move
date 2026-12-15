@@ -20,7 +20,7 @@ module cradleos_casino::limbo {
     use sui::coin::{Self, Coin};
     use sui::event;
     use cradleos_casino::house::{Self, House};
-    use world::character::Character;
+    use core::entity::Entity;
 
     const EBadParams:   u64 = 0;
 
@@ -63,7 +63,7 @@ module cradleos_casino::limbo {
     entry fun play<T>(
         house: &mut House<T>,
         r: &Random,
-        character: &Character,
+        character: &Entity,
         wager: Coin<T>,
         target_bps: u64,
         ctx: &mut TxContext,

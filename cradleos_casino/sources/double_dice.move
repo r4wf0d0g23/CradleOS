@@ -14,7 +14,7 @@ module cradleos_casino::double_dice {
     use sui::coin::{Self, Coin};
     use sui::event;
     use cradleos_casino::house::{Self, House};
-    use world::character::Character;
+    use core::entity::Entity;
 
     const EBadParams:   u64 = 0;
 
@@ -75,7 +75,7 @@ module cradleos_casino::double_dice {
     entry fun play<T>(
         house: &mut House<T>,
         r: &Random,
-        character: &Character,
+        character: &Entity,
         wager: Coin<T>,
         kind: u8,
         target: u8,

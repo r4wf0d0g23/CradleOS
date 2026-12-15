@@ -36,7 +36,7 @@ module cradleos_casino::andar_bahar {
     use sui::coin::{Self, Coin};
     use sui::event;
     use cradleos_casino::house::{Self, House};
-    use world::character::Character;
+    use core::entity::Entity;
 
     // ── Error codes ──────────────────────────────────────────────────────────
     const EInvalidSide:  u64 = 0;
@@ -90,7 +90,7 @@ module cradleos_casino::andar_bahar {
     entry fun play<T>(
         house:    &mut House<T>,
         r:        &Random,
-        character: &Character,
+        character: &Entity,
         wager:    Coin<T>,
         bet_side: u8,
         ctx:      &mut TxContext,

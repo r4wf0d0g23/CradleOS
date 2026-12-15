@@ -32,7 +32,7 @@ module cradleos_casino::video_poker {
     use sui::balance::{Self, Balance};
     use sui::event;
     use cradleos_casino::house::{Self, House};
-    use world::character::Character;
+    use core::entity::Entity;
 
     // ── Errors ────────────────────────────────────────────────────────────────
     const ENotHandOwner: u64 = 0;
@@ -102,7 +102,7 @@ module cradleos_casino::video_poker {
     entry fun deal<T>(
         house: &mut House<T>,
         r: &Random,
-        character: &Character,
+        character: &Entity,
         wager: Coin<T>,
         ctx: &mut TxContext,
     ) {
@@ -338,7 +338,7 @@ module cradleos_casino::video_poker {
     // ── Tests ────────────────────────────────────────────────────────────────
     #[test_only] use sui::test_scenario;
     #[test_only] use sui::sui::SUI;
-    // v26 proof-of-character gate: `deal` requires an &Character owned by the
+    // v26 proof-of-character gate: `deal` requires a character &Entity owned by the
     // tx sender. See test_fixture.move for why this fixture is needed.
     #[test_only] use cradleos_casino::test_fixture;
 

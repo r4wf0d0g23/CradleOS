@@ -14,7 +14,7 @@ module cradleos_casino::slots {
     use sui::coin::{Self, Coin};
     use sui::event;
     use cradleos_casino::house::{Self, House};
-    use world::character::Character;
+    use core::entity::Entity;
 
     /// Gross multiplier (bps) for triple of symbol s.
     const TRIPLE_BPS: vector<u64> = vector[36000, 50000, 60000, 120000, 180000, 360000, 600000];
@@ -48,7 +48,7 @@ module cradleos_casino::slots {
     entry fun play<T>(
         house: &mut House<T>,
         r: &Random,
-        character: &Character,
+        character: &Entity,
         wager: Coin<T>,
         ctx: &mut TxContext,
     ) {

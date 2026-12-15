@@ -42,7 +42,7 @@ module cradleos_casino::blackjack_live {
     use sui::balance::{Self, Balance};
     use sui::event;
     use cradleos_casino::house::{Self, House};
-    use world::character::Character;
+    use core::entity::Entity;
 
     // ── Errors ─────────────────────────────────────────────────────────────
     const ENotHandOwner:   u64 = 0;
@@ -159,7 +159,7 @@ module cradleos_casino::blackjack_live {
     entry fun deal<T>(
         house: &mut House<T>,
         r: &Random,
-        character: &Character,
+        character: &Entity,
         wager: Coin<T>,
         ctx: &mut TxContext,
     ) {

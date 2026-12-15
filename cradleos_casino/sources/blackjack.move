@@ -32,7 +32,7 @@ module cradleos_casino::blackjack {
     use sui::coin::Coin;
     use sui::event;
     use cradleos_casino::house::{Self, House};
-    use world::character::Character;
+    use core::entity::Entity;
 
     // ── Errors ─────────────────────────────────────────────────────────────
     const EBadThreshold: u64 = 0;
@@ -72,7 +72,7 @@ module cradleos_casino::blackjack {
     entry fun play<T>(
         house: &mut House<T>,
         r: &Random,
-        character: &Character,
+        character: &Entity,
         wager: Coin<T>,
         stand_on: u8,
         ctx: &mut TxContext,

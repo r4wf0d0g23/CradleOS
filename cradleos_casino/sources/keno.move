@@ -18,7 +18,7 @@ module cradleos_casino::keno {
     use sui::coin::{Self, Coin};
     use sui::event;
     use cradleos_casino::house::{Self, House};
-    use world::character::Character;
+    use core::entity::Entity;
 
     const EBadParams:   u64 = 0;
 
@@ -128,7 +128,7 @@ module cradleos_casino::keno {
     entry fun play<T>(
         house: &mut House<T>,
         r: &Random,
-        character: &Character,
+        character: &Entity,
         wager: Coin<T>,
         picks: vector<u8>,
         ctx: &mut TxContext,

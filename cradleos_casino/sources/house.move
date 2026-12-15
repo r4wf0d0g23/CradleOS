@@ -24,7 +24,8 @@ module cradleos_casino::house {
     use sui::event;
     use sui::dynamic_field as df;
     use sui::vec_set::{Self, VecSet};
-    use world::character::{Self, Character};
+    use core::entity::Entity;
+    use character::identity;
 
     // ── Errors ─────────────────────────────────────────────────────────────
     const ENotAdmin:          u64 = 0;
@@ -574,17 +575,19 @@ module cradleos_casino::house {
     }
 
     /// PROOF-OF-CHARACTER GATE (v26). Every game entry that takes a wager MUST
-    /// call this first with an `&Character` the player passes in. It asserts the
-    /// tx sender actually owns that Character (sender == character_address). This
+    /// call this first with the character `&Entity` the player passes in. It asserts the
+    /// tx sender actually owns that character entity (sender == identity owner). This
     /// closes the identity bypass where any raw Sui wallet holding EVE could bet
     /// directly against the contract, and it means every wager is tied to a live
     /// in-game identity that can face consequences — throwaway/alt wallets whose
     /// Character has been destroyed can no longer play. Also re-checks the ban
     /// list so a single call covers both gates.
-    public(package) fun assert_character<T>(house: &House<T>, character: &Character, ctx: &TxContext) {
+    public(package) fun assert_character<T>(house: &House<T>, character: &Entity, ctx: &TxContext) {
         assert_not_banned(house, ctx);
         assert!(
-            character::character_address(character) == tx_context::sender(ctx),
+            // Cycle 8: a character is a world Entity carrying the Identity component. `identity::owner`
+            // aborts for any entity without one, so assemblies and other entities cannot stand in.
+            identity::owner(character) == tx_context::sender(ctx),
             ENotCharacterOwner,
         );
     }

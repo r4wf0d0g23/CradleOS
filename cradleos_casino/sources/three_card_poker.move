@@ -44,7 +44,7 @@ module cradleos_casino::three_card_poker {
     use sui::coin::{Self, Coin};
     use sui::event;
     use cradleos_casino::house::{Self, House};
-    use world::character::Character;
+    use core::entity::Entity;
 
     // ── Errors ────────────────────────────────────────────────────────────────
     // ── Tuning ────────────────────────────────────────────────────────────────
@@ -81,7 +81,7 @@ module cradleos_casino::three_card_poker {
     entry fun play<T>(
         house: &mut House<T>,
         r: &Random,
-        character: &Character,
+        character: &Entity,
         ante: Coin<T>,
         ctx: &mut TxContext,
     ) {

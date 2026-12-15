@@ -43,7 +43,7 @@ module cradleos_casino::ore_refine {
     use sui::coin::{Self, Coin};
     use sui::event;
     use cradleos_casino::house::{Self, House};
-    use world::character::Character;
+    use core::entity::Entity;
 
     // ── Error codes ──────────────────────────────────────────────────────────
     const EInvalidTier: u64 = 0;
@@ -124,7 +124,7 @@ module cradleos_casino::ore_refine {
     entry fun play<T>(
         house: &mut House<T>,
         r:     &Random,
-        character: &Character,
+        character: &Entity,
         wager: Coin<T>,
         tier:  u8,
         ctx:   &mut TxContext,

@@ -23,7 +23,7 @@ module cradleos_casino::dragon_tower {
     use sui::balance::{Self, Balance};
     use sui::event;
     use cradleos_casino::house::{Self, House};
-    use world::character::Character;
+    use core::entity::Entity;
 
     const ENotOwner:     u64 = 0;
     const EGameFinished: u64 = 1;
@@ -99,7 +99,7 @@ module cradleos_casino::dragon_tower {
     entry fun start<T>(
         house: &mut House<T>,
         r: &Random,
-        character: &Character,
+        character: &Entity,
         wager: Coin<T>,
         difficulty: u8,
         ctx: &mut TxContext,

@@ -26,7 +26,7 @@ module cradleos_casino::under_over_7 {
     use sui::coin::{Self, Coin};
     use sui::event;
     use cradleos_casino::house::{Self, House};
-    use world::character::Character;
+    use core::entity::Entity;
 
     // ── Error codes ──────────────────────────────────────────────────────────
     const EInvalidKind: u64 = 0;
@@ -82,7 +82,7 @@ module cradleos_casino::under_over_7 {
     entry fun play<T>(
         house: &mut House<T>,
         r:     &Random,
-        character: &Character,
+        character: &Entity,
         wager: Coin<T>,
         kind:  u8,
         ctx:   &mut TxContext,

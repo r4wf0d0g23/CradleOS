@@ -31,7 +31,7 @@ module cradleos_casino::dragon_tiger {
     use sui::coin::{Self, Coin};
     use sui::event;
     use cradleos_casino::house::{Self, House};
-    use world::character::Character;
+    use core::entity::Entity;
 
     // ── Error codes ──────────────────────────────────────────────────────────
     const EInvalidBet:  u64 = 0;
@@ -96,7 +96,7 @@ module cradleos_casino::dragon_tiger {
     entry fun play<T>(
         house:    &mut House<T>,
         r:        &Random,
-        character: &Character,
+        character: &Entity,
         wager:    Coin<T>,
         bet_type: u8,
         ctx:      &mut TxContext,

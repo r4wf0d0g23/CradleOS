@@ -24,7 +24,7 @@ module cradleos_casino::money_wheel {
     use sui::coin::{Self, Coin};
     use sui::event;
     use cradleos_casino::house::{Self, House};
-    use world::character::Character;
+    use core::entity::Entity;
 
     /// 54-segment wheel. Tiers:
     ///   [0..23]  = 0 bps  (24 bust segments)
@@ -70,7 +70,7 @@ module cradleos_casino::money_wheel {
     entry fun play<T>(
         house:  &mut House<T>,
         r:      &Random,
-        character: &Character,
+        character: &Entity,
         wager:  Coin<T>,
         ctx:    &mut TxContext,
     ) {
