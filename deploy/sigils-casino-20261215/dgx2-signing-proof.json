@@ -1,0 +1,17 @@
+{
+  "host": "spark-2def",
+  "wallet": "0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a",
+  "label": "casino Cycle 8 publish",
+  "source": "live keystore on DGX2",
+  "keystoreMode": "0600",
+  "challengeBase64": "Q3JhZGxlT1MgcHVibGlzaCBzaWduaW5nIHByb29mIE9OTFkuIE5vdCBhIHRyYW5zYWN0aW9uLiBjYXNpbm8gQ3ljbGUgOCBwdWJsaXNoIMK3IHNwYXJrLTJkZWYgwrcgMjAyNi0xMi0xNVQxMzo1MDo1NS40MjJaIMK3IDA5YjA0NmZlZWM2NDA0ZmU1ZjczN2Q0ZDhjNjE1ZmQ2",
+  "digestHex": "9362e8f7a211c039a7ec65688e11f41c0d05fd826a372dcfa4d8e65a09ef6459",
+  "signature": "ACbcWDSXI8BnN8yKoO2EYcw0GLhzwwKG0QvvWqImZIIxSvDxUhF9NfhI2aYivlI1cIC1TZhYcjwpudZl+/WiqACHR3xUygRKOEQbNDsGe+8xtMY8FaglXCWbswRfrr4wCw==",
+  "signatureType": "SuiPersonalMessage",
+  "checkedAt": "2026-12-15T13:50:55.422Z",
+  "transactionSubmitted": false,
+  "sdkVerification": {
+    "valid": true,
+    "address": "0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a"
+  }
+}

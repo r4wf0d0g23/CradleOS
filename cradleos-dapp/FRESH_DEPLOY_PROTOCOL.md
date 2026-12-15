@@ -293,9 +293,9 @@ record that evidence explicitly in the daily log — do not waive the step
 silently.
 
 **A6. Publish wallet custody — run the §8 pre-publish procedure.**
-Not "a plan is written" — the §8 acceptance tests must PASS: signing proof from
-backup material, ≥2 off-host backups, custody destination for the new
-UpgradeCap written down before the publish tx is signed.
+Not "a plan is written" — the §8 acceptance tests must PASS: a fresh DGX2
+signing proof, backup status recorded as observed, and the custody destination
+for the new UpgradeCap written down before the publish tx is signed.
 
 ---
 
@@ -573,46 +573,72 @@ demand — but note the failure mode that actually occurred was a false-negative
 search, so §8.1's signing proof must be attempted on every candidate host before
 any key is declared lost. This section is acceptance-tested, not aspirational.
 
-### 8.1 Pre-publish (blocks Phase B) — **REQUIRES OPERATOR (Raw)** for key handling
+### 8.1 Pre-publish on DGX2 (blocks Phase B)
 
-**Standing operator exception (2026-10-29):** Raw explicitly approved Jetson2 moving forward (2026-10-29 09:08 CDT, Discord message 1565366765733675169): one verified off-host backup on Jetson2 is the standing exception for this storage release and future CradleOS deployments. Do not re-request the second-host attestation. Fresh restored-backup signature proof and recorded cap custody remain required; no second backup is claimed. This supersedes the two-host requirement in §8.1.2 and its checklist for these releases, not the signing-proof/custody gates.
+**Operator instruction (2026-12-15):** Raw directed that publishing be signed from
+DGX2 (Discord message 1582391863116046337). This replaces the Jetson2
+restored-backup proof adopted on 2026-10-29. DGX2 is the host `spark-2def`; the
+publish wallet's key is in its live Sui keystore.
 
-1. **Signing proof FROM BACKUP MATERIAL.** Immediately before publish, the
-   publish wallet must sign a 0-value self-transaction (or `sui keytool sign` a
-   digest) *using the key material restored from its backup location* — not the
-   live keystore. If the backup cannot produce a valid signature, **stop: the
-   publish is blocked.** Record the proof digest in the daily log.
-2. **≥2 off-host backups.** The key must exist on at least two physical hosts /
-   media, neither of which is the publish host alone (the DGX1 reformat
-   destroyed `0xc80fe7d6`; a single-host backup is not a backup). Verify both
-   locations exist and are readable. **REQUIRES OPERATOR (Raw):** confirming
-   physical backup locations is a human action; the agent records the
-   attestation, it does not invent it.
-3. **Custody destination written BEFORE publish.** The address that will hold
-   the new UpgradeCap (ideally a 2-of-3 multisig built with
-   `sui keytool multi-sig-address` — must be arranged *before* publish; the
-   `0x177583b2` post-mortem confirmed plain-ed25519 leaves no recovery path)
-   is recorded in the daily log before the publish tx is signed.
+1. **Right host, right wallet, right network.** On DGX2: `hostname` is
+   `spark-2def`; `sui client active-address` is the publish wallet named in the
+   release's `custody.json`; the client environment used for the publish resolves
+   to Sui testnet, chain `4c78adac`. Any mismatch: stop.
+2. **Fresh DGX2 signing proof.** Within one hour before the publish, run
+   `node cradleos-dapp/scripts/publish-wallet-proof.mjs <release-dir> <label>`.
+   It signs a dated, single-purpose message with the live keystore key, verifies
+   the signature back to the publish wallet with the Sui SDK, and writes
+   `dgx2-signing-proof.json`. It prints and copies no key material and submits
+   no transaction. If it fails, the publish is blocked.
+3. **Custody written before signing.** `custody.json` in the release directory
+   records the publish wallet, where the new UpgradeCap and any admin capability
+   will be held, the operator instruction, the proof digest, and the backup
+   status from step 4. A multisig custody address remains the better design;
+   arranging one needs the operator.
+4. **Backup status recorded as observed, never assumed.** For each known backup
+   location, record whether it was verified today and how. A backup that cannot
+   be reached is recorded as unverified, with the date it last produced a
+   signature. An unverified backup does not block a DGX2-signed publish, but the
+   release notes must then say that DGX2 holds the only verified copy: losing
+   that disk loses every capability the wallet holds. The DGX1 reformat
+   destroyed `0xc80fe7d6` this way.
+5. **Reviewed source, unsigned simulation.** The package sources are unmodified
+   at the reviewed commit, and
+   `sui client --client.env <env> publish --dry-run --gas-budget <n> .`
+   succeeds and links only the expected packages. Save the output in the
+   release directory.
 
-### 8.2 Post-publish (same session as B3)
+### 8.2 Publish and post-publish (same session)
 
-4. **Transfer the new UpgradeCap + admin-cap-class objects** (HouseAdminCap
-   etc.) to the custody address. Record cap id + custody address + tx digest in
-   `constants.ts`, TOOLS.md, and the daily log **before Phase C starts**.
-5. **Deliberate immutability for fresh-publish-on-change lineages.** If no
-   upgrade path is ever intended for a lineage (ssu_access/casino pattern —
-   world rotation forces a fresh publish anyway), consider
-   `sui client call --function make_immutable` on the package. An orphaned cap
-   and an immutable package are operationally identical, but immutability is
-   *chosen and documented* rather than an accident. **REQUIRES OPERATOR (Raw):**
-   immutability is irreversible; explicit sign-off required.
+6. **Sign on DGX2.** From the package directory:
+   `sui client --client.env <env> publish --gas-budget <n> .` The CLI signs with
+   the live keystore and writes the `Published.toml` entry. The publish
+   environment is taken from the client environment's alias.
+7. **Never retry blind.** If the result is lost or unclear, look up the publish
+   wallet's latest transactions before running the command again. A second
+   publish creates a second package.
+8. **Verify and record.** Confirm on chain that the package exists, that its
+   linked packages are the expected ones, and that the UpgradeCap is owned by
+   the custody address. Record the package ID, UpgradeCap ID and digest in the
+   release directory, `Published.toml`, the workspace notes and the daily log
+   before any frontend change uses them.
+9. **Admin capabilities** (HouseAdminCap and similar) stay with or move to the
+   custody address recorded in step 3. Record the object ID and digest.
+10. **Deliberate immutability for fresh-publish-on-change lineages.** If no
+    upgrade path is ever intended for a lineage, consider making the package
+    immutable. An orphaned cap and an immutable package are operationally
+    identical, but immutability is chosen and documented rather than an
+    accident. **REQUIRES OPERATOR (Raw):** immutability is irreversible;
+    explicit sign-off required. Do not do this for a package that depends on
+    the world: a world upgrade may require upgrading it.
 
 ### 8.3 Acceptance test (what "custody done" means)
 
-- [ ] Signing proof digest from backup material recorded (8.1.1)
-- [ ] Two backup locations attested by operator (8.1.2)
-- [ ] Custody address recorded pre-publish (8.1.3)
-- [ ] Cap transfer digest recorded, or make_immutable digest + sign-off (8.2)
+- [ ] Host, wallet and chain checked on DGX2 (8.1.1)
+- [ ] DGX2 signing proof under one hour old, digest in `custody.json` (8.1.2, 8.1.3)
+- [ ] Backup status recorded as observed (8.1.4)
+- [ ] Dry run saved; linked packages as expected (8.1.5)
+- [ ] Package, UpgradeCap and digest verified on chain and recorded (8.2)
 
 ---
 

@@ -1,0 +1,23 @@
+{
+  "publisher": "0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a",
+  "upgradeCapDestination": "0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a",
+  "adminCapDestination": "0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a",
+  "adminCapNote": "HouseAdminCap stays with the publish wallet unless the operator names another holder.",
+  "signingHost": "spark-2def (DGX2), live Sui keystore",
+  "chain": "4c78adac (Sui testnet), client environment alias live",
+  "operatorMessage": "1582391863116046337",
+  "operatorInstruction": "Rewrite the publish procedure to be signed from dgx2",
+  "signingProof": "9362e8f7a211c039a7ec65688e11f41c0d05fd826a372dcfa4d8e65a09ef6459",
+  "signingProofCheckedAt": "2026-12-15T13:50:55.422Z",
+  "backups": [
+    {
+      "location": "agent-nav-jetson2:/home/agent-nav/.local/share/cradleos-backups/deploy-wallet-177583b2ee",
+      "lastSignature": "2026-10-30T15:53:56Z",
+      "verifiedToday": false,
+      "observed": "Tailscale reports the host offline and SSH timed out on 2026-12-15."
+    }
+  ],
+  "verifiedCopies": "DGX2 live keystore only. Losing this disk before a backup is re-verified loses the UpgradeCap and any admin capability this wallet holds.",
+  "package": "cradleos_casino at source commit 3a76c76",
+  "recordedBeforePublish": "2026-12-15T13:51:37.083Z"
+}
