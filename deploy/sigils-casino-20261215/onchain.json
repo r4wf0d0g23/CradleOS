@@ -1,0 +1,89 @@
+{
+  "verifiedAt": "2026-12-15T13:55:04.694Z",
+  "chainIdentifier": "69WiPg3DAQiwdxfncX6wYQ2siKwAe6L9BZthQea3JNMD",
+  "checkpoint": 418254759,
+  "package": "0xadd24b4f07dc8fe9f6e03e6128bc1507d7bc13256dab83a4c3cc5399f8d38500",
+  "digest": "7GdA8FHh6HSEKtCJBtFx1hbCmyik9a4skE5pN7S4Yc3Y",
+  "publisher": "0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a",
+  "transaction": {
+    "sender": "0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a",
+    "status": "SUCCESS",
+    "checkpoint": 418254636,
+    "timestamp": "2026-12-15T13:54:37.226Z",
+    "gas": {
+      "computationCost": 1354600000,
+      "storageCost": 465591200,
+      "storageRebate": 987901
+    }
+  },
+  "linkage": [
+    {
+      "originalId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "upgradedId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "version": 26
+    },
+    {
+      "originalId": "0x0000000000000000000000000000000000000000000000000000000000000002",
+      "upgradedId": "0x0000000000000000000000000000000000000000000000000000000000000002",
+      "version": 61
+    },
+    {
+      "originalId": "0x69391a9f041505d76bca1377f013a71c3330512925a2ba8b66585cd459a63c68",
+      "upgradedId": "0x69391a9f041505d76bca1377f013a71c3330512925a2ba8b66585cd459a63c68",
+      "version": 1
+    },
+    {
+      "originalId": "0xb7e1d0005ca7a53bb38ed60070738dd03372440c4e0a09d43987e7dc46349c12",
+      "upgradedId": "0xb7e1d0005ca7a53bb38ed60070738dd03372440c4e0a09d43987e7dc46349c12",
+      "version": 1
+    }
+  ],
+  "linkageMatchesExpected": true,
+  "modules": [
+    "andar_bahar",
+    "baccarat",
+    "blackjack",
+    "blackjack_live",
+    "chuck_a_luck",
+    "coinflip",
+    "crash",
+    "diamonds",
+    "dice",
+    "double_dice",
+    "dragon_tiger",
+    "dragon_tower",
+    "hilo",
+    "house",
+    "keno",
+    "limbo",
+    "mines",
+    "money_wheel",
+    "ore_refine",
+    "plinko",
+    "red_dog",
+    "risk_wheel",
+    "roulette",
+    "scratch_cards",
+    "sicbo",
+    "slots",
+    "three_card_poker",
+    "under_over_7",
+    "video_poker",
+    "war",
+    "wheel"
+  ],
+  "moduleCount": 31,
+  "modulesComplete": true,
+  "upgradeCap": {
+    "id": "0xd187f4e16802dc19ab911d387de2c30b9219c1f46227b0dcd702fc7511a2a379",
+    "owner": "0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a",
+    "type": "0x0000000000000000000000000000000000000000000000000000000000000002::package::UpgradeCap",
+    "fields": {
+      "id": "0xd187f4e16802dc19ab911d387de2c30b9219c1f46227b0dcd702fc7511a2a379",
+      "package": "0xadd24b4f07dc8fe9f6e03e6128bc1507d7bc13256dab83a4c3cc5399f8d38500",
+      "version": "1",
+      "policy": 0
+    }
+  },
+  "walletSuiAfter": "1218527384"
+}

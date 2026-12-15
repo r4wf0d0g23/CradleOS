@@ -582,8 +582,9 @@ publish wallet's key is in its live Sui keystore.
 
 1. **Right host, right wallet, right network.** On DGX2: `hostname` is
    `spark-2def`; `sui client active-address` is the publish wallet named in the
-   release's `custody.json`; the client environment used for the publish resolves
-   to Sui testnet, chain `4c78adac`. Any mismatch: stop.
+   release's `custody.json`; `sui client --client.env <env> chain-identifier`
+   returns `4c78adac` (Sui testnet). Pass `--client.env <env>` on every
+   command: the default environment on DGX2 is a local node. Any mismatch: stop.
 2. **Fresh DGX2 signing proof.** Within one hour before the publish, run
    `node cradleos-dapp/scripts/publish-wallet-proof.mjs <release-dir> <label>`.
    It signs a dated, single-purpose message with the live keystore key, verifies

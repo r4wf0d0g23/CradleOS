@@ -1,0 +1,525 @@
+INCLUDING DEPENDENCY MoveStdlib
+INCLUDING DEPENDENCY Sui
+INCLUDING DEPENDENCY character
+INCLUDING DEPENDENCY core
+BUILDING cradleos_casino
+warning[WC04037]: deprecated usage
+   ┌─ ./sources/blackjack.move:98:40
+   │
+98 │         let mut player_cards = vector::empty<u8>();
+   │                                        ^^^^^ The function 'std::vector::empty' is deprecated: Use `vector[]` literal instead
+   │
+   = This warning can be suppressed with '#[allow(deprecated_usage)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04037]: deprecated usage
+   ┌─ ./sources/blackjack.move:99:40
+   │
+99 │         let mut dealer_cards = vector::empty<u8>();
+   │                                        ^^^^^ The function 'std::vector::empty' is deprecated: Use `vector[]` literal instead
+   │
+   = This warning can be suppressed with '#[allow(deprecated_usage)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04037]: deprecated usage
+    ┌─ ./sources/blackjack.move:169:32
+    │
+169 │         let mut deck = vector::empty<u8>();
+    │                                ^^^^^ The function 'std::vector::empty' is deprecated: Use `vector[]` literal instead
+    │
+    = This warning can be suppressed with '#[allow(deprecated_usage)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04028]: implicit copy of a constant
+   ┌─ ./sources/risk_wheel.move:75:56
+   │
+75 │         if      (mode == RISK_LOW)  { *vector::borrow(&SEGMENTS_LOW,  (segment as u64)) }
+   │                                                        ^^^^^^^^^^^^ This access will make a new copy of the constant. Consider binding the value to a variable first to make this copy explicit
+   │
+   = This warning can be suppressed with '#[allow(implicit_const_copy)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04028]: implicit copy of a constant
+   ┌─ ./sources/risk_wheel.move:76:56
+   │
+76 │         else if (mode == RISK_MED)  { *vector::borrow(&SEGMENTS_MED,  (segment as u64)) }
+   │                                                        ^^^^^^^^^^^^ This access will make a new copy of the constant. Consider binding the value to a variable first to make this copy explicit
+   │
+   = This warning can be suppressed with '#[allow(implicit_const_copy)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04028]: implicit copy of a constant
+   ┌─ ./sources/risk_wheel.move:77:56
+   │
+77 │         else                        { *vector::borrow(&SEGMENTS_HIGH, (segment as u64)) }
+   │                                                        ^^^^^^^^^^^^^ This access will make a new copy of the constant. Consider binding the value to a variable first to make this copy explicit
+   │
+   = This warning can be suppressed with '#[allow(implicit_const_copy)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WSL06002]: non-composable transfer to sender
+    ┌─ ./sources/house.move:137:9
+    │
+130 │     public fun create_and_share<T>(
+    │                ---------------- Returning an object from a function, allows a caller to use the object and enables composability via programmable transactions.
+    ·
+137 │         transfer::public_transfer(cap, tx_context::sender(ctx));
+    │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    │         │                              │
+    │         │                              Transaction sender address coming from here
+    │         Transfer of an object to transaction sender address
+    │
+    = This warning can be suppressed with '#[allow(lint(self_transfer))]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WSL06002]: non-composable transfer to sender
+    ┌─ ./sources/house.move:174:9
+    │
+158 │     public fun withdraw<T>(
+    │                -------- Returning an object from a function, allows a caller to use the object and enables composability via programmable transactions.
+    ·
+174 │         transfer::public_transfer(out, tx_context::sender(ctx));
+    │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    │         │                              │
+    │         │                              Transaction sender address coming from here
+    │         Transfer of an object to transaction sender address
+    │
+    = This warning can be suppressed with '#[allow(lint(self_transfer))]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04037]: deprecated usage
+    ┌─ ./sources/house.move:489:18
+    │
+489 │         if (!df::exists_(&house.id, BanKey {})) {
+    │                  ^^^^^^^ The function 'sui::dynamic_field::exists_' is deprecated: Renamed to `exists`
+    │
+    = This warning can be suppressed with '#[allow(deprecated_usage)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04037]: deprecated usage
+    ┌─ ./sources/house.move:501:17
+    │
+501 │         if (df::exists_(&house.id, BanKey {})) {
+    │                 ^^^^^^^ The function 'sui::dynamic_field::exists_' is deprecated: Renamed to `exists`
+    │
+    = This warning can be suppressed with '#[allow(deprecated_usage)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04037]: deprecated usage
+    ┌─ ./sources/house.move:511:18
+    │
+511 │         if (!df::exists_(&house.id, BanKey {})) { return false };
+    │                  ^^^^^^^ The function 'sui::dynamic_field::exists_' is deprecated: Renamed to `exists`
+    │
+    = This warning can be suppressed with '#[allow(deprecated_usage)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC09001]: unused alias
+   ┌─ ./sources/dragon_tower.move:23:24
+   │
+23 │     use sui::balance::{Self, Balance};
+   │                        ^^^^ Unused 'use' of alias 'balance'. Consider removing it
+   │
+   = This warning can be suppressed with '#[allow(unused_use)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC09014]: unused mutable reference '&mut' parameter
+    ┌─ ./sources/dragon_tower.move:100:16
+    │
+100 │         house: &mut House<T>,
+    │         -----  ^^^^^^^^^^^^^ Mutable reference is never used mutably, consider switching to an immutable reference '&' instead
+    │         │
+    │         For parameters, this can be silenced by prefixing the name with an underscore, e.g. '_house'
+    │
+    = This warning can be suppressed with '#[allow(unused_mut_parameter)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04028]: implicit copy of a constant
+   ┌─ ./sources/wheel.move:33:26
+   │
+33 │         *vector::borrow(&SEGMENTS, (segment as u64))
+   │                          ^^^^^^^^ This access will make a new copy of the constant. Consider binding the value to a variable first to make this copy explicit
+   │
+   = This warning can be suppressed with '#[allow(implicit_const_copy)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04028]: implicit copy of a constant
+   ┌─ ./sources/slots.move:41:40
+   │
+41 │             let bps = *vector::borrow(&TRIPLE_BPS, (s1 as u64));
+   │                                        ^^^^^^^^^^ This access will make a new copy of the constant. Consider binding the value to a variable first to make this copy explicit
+   │
+   = This warning can be suppressed with '#[allow(implicit_const_copy)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04037]: deprecated usage
+    ┌─ ./sources/andar_bahar.move:113:48
+    │
+113 │         let mut deal_log: vector<u8> = vector::empty();
+    │                                                ^^^^^ The function 'std::vector::empty' is deprecated: Use `vector[]` literal instead
+    │
+    = This warning can be suppressed with '#[allow(deprecated_usage)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04028]: implicit copy of a constant
+   ┌─ ./sources/money_wheel.move:61:26
+   │
+61 │         *vector::borrow(&SEGMENTS, (segment as u64))
+   │                          ^^^^^^^^ This access will make a new copy of the constant. Consider binding the value to a variable first to make this copy explicit
+   │
+   = This warning can be suppressed with '#[allow(implicit_const_copy)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC09001]: unused alias
+   ┌─ ./sources/hilo.move:30:24
+   │
+30 │     use sui::balance::{Self, Balance};
+   │                        ^^^^ Unused 'use' of alias 'balance'. Consider removing it
+   │
+   = This warning can be suppressed with '#[allow(unused_use)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC09011]: unused constant
+   ┌─ ./sources/hilo.move:40:11
+   │
+40 │     const MAX_MULT_X: u64 = 13;
+   │           ^^^^^^^^^^ The constant 'MAX_MULT_X' is never used. Consider removing it.
+   │
+   = This warning can be suppressed with '#[allow(unused_const)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC09014]: unused mutable reference '&mut' parameter
+    ┌─ ./sources/hilo.move:132:16
+    │
+132 │         house: &mut House<T>,
+    │         -----  ^^^^^^^^^^^^^ Mutable reference is never used mutably, consider switching to an immutable reference '&' instead
+    │         │
+    │         For parameters, this can be silenced by prefixing the name with an underscore, e.g. '_house'
+    │
+    = This warning can be suppressed with '#[allow(unused_mut_parameter)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC09011]: unused constant
+   ┌─ ./sources/keno.move:29:11
+   │
+29 │     const MAX_MULT_X: u64 = 970;
+   │           ^^^^^^^^^^ The constant 'MAX_MULT_X' is never used. Consider removing it.
+   │
+   = This warning can be suppressed with '#[allow(unused_const)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC09001]: unused alias
+   ┌─ ./sources/mines.move:23:24
+   │
+23 │     use sui::balance::{Self, Balance};
+   │                        ^^^^ Unused 'use' of alias 'balance'. Consider removing it
+   │
+   = This warning can be suppressed with '#[allow(unused_use)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC09014]: unused mutable reference '&mut' parameter
+    ┌─ ./sources/mines.move:132:16
+    │
+132 │         house: &mut House<T>,
+    │         -----  ^^^^^^^^^^^^^ Mutable reference is never used mutably, consider switching to an immutable reference '&' instead
+    │         │
+    │         For parameters, this can be silenced by prefixing the name with an underscore, e.g. '_house'
+    │
+    = This warning can be suppressed with '#[allow(unused_mut_parameter)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04028]: implicit copy of a constant
+   ┌─ ./sources/plinko.move:46:26
+   │
+46 │         *vector::borrow(&BUCKET_BPS, (bucket as u64))
+   │                          ^^^^^^^^^^ This access will make a new copy of the constant. Consider binding the value to a variable first to make this copy explicit
+   │
+   = This warning can be suppressed with '#[allow(implicit_const_copy)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04028]: implicit copy of a constant
+    ┌─ ./sources/plinko.move:134:46
+    │
+134 │         let table = if (mode == MODE_LOW) { &LOW_BPS }
+    │                                              ^^^^^^^ This access will make a new copy of the constant. Consider binding the value to a variable first to make this copy explicit
+    │
+    = This warning can be suppressed with '#[allow(implicit_const_copy)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04028]: implicit copy of a constant
+    ┌─ ./sources/plinko.move:135:43
+    │
+135 │             else if (mode == MODE_MED) { &MED_BPS }
+    │                                           ^^^^^^^ This access will make a new copy of the constant. Consider binding the value to a variable first to make this copy explicit
+    │
+    = This warning can be suppressed with '#[allow(implicit_const_copy)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04028]: implicit copy of a constant
+    ┌─ ./sources/plinko.move:136:21
+    │
+136 │             else { &HIGH_BPS };
+    │                     ^^^^^^^^ This access will make a new copy of the constant. Consider binding the value to a variable first to make this copy explicit
+    │
+    = This warning can be suppressed with '#[allow(implicit_const_copy)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04037]: deprecated usage
+    ┌─ ./sources/plinko.move:236:35
+    │
+236 │         let mut paths   = vector::empty<u16>();
+    │                                   ^^^^^ The function 'std::vector::empty' is deprecated: Use `vector[]` literal instead
+    │
+    = This warning can be suppressed with '#[allow(deprecated_usage)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04037]: deprecated usage
+    ┌─ ./sources/plinko.move:237:35
+    │
+237 │         let mut buckets = vector::empty<u8>();
+    │                                   ^^^^^ The function 'std::vector::empty' is deprecated: Use `vector[]` literal instead
+    │
+    = This warning can be suppressed with '#[allow(deprecated_usage)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04037]: deprecated usage
+    ┌─ ./sources/plinko.move:238:35
+    │
+238 │         let mut payouts = vector::empty<u64>();
+    │                                   ^^^^^ The function 'std::vector::empty' is deprecated: Use `vector[]` literal instead
+    │
+    = This warning can be suppressed with '#[allow(deprecated_usage)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04037]: deprecated usage
+    ┌─ ./sources/scratch_cards.move:119:44
+    │
+119 │         let mut grid: vector<u8> = vector::empty();
+    │                                            ^^^^^ The function 'std::vector::empty' is deprecated: Use `vector[]` literal instead
+    │
+    = This warning can be suppressed with '#[allow(deprecated_usage)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04037]: deprecated usage
+    ┌─ ./sources/scratch_cards.move:179:46
+    │
+179 │         let mut sbytes: vector<u8> = vector::empty();
+    │                                              ^^^^^ The function 'std::vector::empty' is deprecated: Use `vector[]` literal instead
+    │
+    = This warning can be suppressed with '#[allow(deprecated_usage)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC09001]: unused alias
+   ┌─ ./sources/video_poker.move:32:24
+   │
+32 │     use sui::balance::{Self, Balance};
+   │                        ^^^^ Unused 'use' of alias 'balance'. Consider removing it
+   │
+   = This warning can be suppressed with '#[allow(unused_use)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC09014]: unused mutable reference '&mut' parameter
+    ┌─ ./sources/video_poker.move:103:16
+    │
+103 │         house: &mut House<T>,
+    │         -----  ^^^^^^^^^^^^^ Mutable reference is never used mutably, consider switching to an immutable reference '&' instead
+    │         │
+    │         For parameters, this can be silenced by prefixing the name with an underscore, e.g. '_house'
+    │
+    = This warning can be suppressed with '#[allow(unused_mut_parameter)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WSL01011]: unnecessary `entry` on a `public` function
+    ┌─ ./sources/video_poker.move:163:12
+    │
+163 │     public entry fun draw<T>(
+    │            ^^^^^ `entry` on `public` is meaningless. In conjunction with `public`, `entry` adds no additional permissions or restrictions.
+    │
+    = `public` functions can be called from PTBs. `entry` can be used to allow non-`public` (private or `public(package)`) functions to be called from PTBs, although there will be additional restrictions on the input arguments to such functions.
+    = This warning can be suppressed with '#[allow(lint(public_entry))]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC09003]: unused assignment
+    ┌─ ./sources/baccarat.move:128:58
+    │
+128 │                 let tc = *vector::borrow(&deck, cursor); cursor = cursor + 1;
+    │                                                          ^^^^^^ Unused assignment for variable 'cursor'. Consider removing, replacing with '_', or prefixing with '_' (e.g., '_cursor')
+    │
+    = This warning can be suppressed with '#[allow(unused_assignment)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC09011]: unused constant
+   ┌─ ./sources/blackjack_live.move:67:11
+   │
+67 │     const STATUS_SETTLED: u8 = 1;
+   │           ^^^^^^^^^^^^^^ The constant 'STATUS_SETTLED' is never used. Consider removing it.
+   │
+   = This warning can be suppressed with '#[allow(unused_const)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04037]: deprecated usage
+    ┌─ ./sources/blackjack_live.move:178:40
+    │
+178 │         let mut player_cards = vector::empty<u8>();
+    │                                        ^^^^^ The function 'std::vector::empty' is deprecated: Use `vector[]` literal instead
+    │
+    = This warning can be suppressed with '#[allow(deprecated_usage)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04037]: deprecated usage
+    ┌─ ./sources/blackjack_live.move:179:40
+    │
+179 │         let mut dealer_cards = vector::empty<u8>();
+    │                                        ^^^^^ The function 'std::vector::empty' is deprecated: Use `vector[]` literal instead
+    │
+    = This warning can be suppressed with '#[allow(deprecated_usage)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04037]: deprecated usage
+    ┌─ ./sources/blackjack_live.move:292:34
+    │
+292 │         let mut hand_a = vector::empty<u8>();
+    │                                  ^^^^^ The function 'std::vector::empty' is deprecated: Use `vector[]` literal instead
+    │
+    = This warning can be suppressed with '#[allow(deprecated_usage)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04037]: deprecated usage
+    ┌─ ./sources/blackjack_live.move:293:34
+    │
+293 │         let mut hand_b = vector::empty<u8>();
+    │                                  ^^^^^ The function 'std::vector::empty' is deprecated: Use `vector[]` literal instead
+    │
+    = This warning can be suppressed with '#[allow(deprecated_usage)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04028]: implicit copy of a constant
+   ┌─ ./sources/ore_refine.move:98:37
+   │
+98 │         if (roll < *vector::borrow(&SLAG_CUM, t))    { OUTCOME_SLAG }
+   │                                     ^^^^^^^^ This access will make a new copy of the constant. Consider binding the value to a variable first to make this copy explicit
+   │
+   = This warning can be suppressed with '#[allow(implicit_const_copy)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04028]: implicit copy of a constant
+   ┌─ ./sources/ore_refine.move:99:42
+   │
+99 │         else if (roll < *vector::borrow(&PARTIAL_CUM, t)) { OUTCOME_PARTIAL }
+   │                                          ^^^^^^^^^^^ This access will make a new copy of the constant. Consider binding the value to a variable first to make this copy explicit
+   │
+   = This warning can be suppressed with '#[allow(implicit_const_copy)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04028]: implicit copy of a constant
+    ┌─ ./sources/ore_refine.move:100:42
+    │
+100 │         else if (roll < *vector::borrow(&YIELD_CUM, t))   { OUTCOME_YIELD }
+    │                                          ^^^^^^^^^ This access will make a new copy of the constant. Consider binding the value to a variable first to make this copy explicit
+    │
+    = This warning can be suppressed with '#[allow(implicit_const_copy)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04028]: implicit copy of a constant
+    ┌─ ./sources/ore_refine.move:111:30
+    │
+111 │             *vector::borrow(&PARTIAL_BPS, t)
+    │                              ^^^^^^^^^^^ This access will make a new copy of the constant. Consider binding the value to a variable first to make this copy explicit
+    │
+    = This warning can be suppressed with '#[allow(implicit_const_copy)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04028]: implicit copy of a constant
+    ┌─ ./sources/ore_refine.move:113:30
+    │
+113 │             *vector::borrow(&YIELD_BPS, t)
+    │                              ^^^^^^^^^ This access will make a new copy of the constant. Consider binding the value to a variable first to make this copy explicit
+    │
+    = This warning can be suppressed with '#[allow(implicit_const_copy)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04028]: implicit copy of a constant
+    ┌─ ./sources/ore_refine.move:115:30
+    │
+115 │             *vector::borrow(&BONUS_BPS, t)
+    │                              ^^^^^^^^^ This access will make a new copy of the constant. Consider binding the value to a variable first to make this copy explicit
+    │
+    = This warning can be suppressed with '#[allow(implicit_const_copy)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+Transaction Digest: 7GdA8FHh6HSEKtCJBtFx1hbCmyik9a4skE5pN7S4Yc3Y
+╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Transaction Data                                                                                             │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Sender: 0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a                                   │
+│ Gas Owner: 0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a                                │
+│ Gas Budget: 2500000000 MIST                                                                                  │
+│ Gas Price: 1000 MIST                                                                                         │
+│ Gas Payment:                                                                                                 │
+│  ┌──                                                                                                         │
+│  │ ID: 0x589ba83f1a1750d48d7a9a77ff534f8aa027f78bae816ed8864fe3f30da49c84                                    │
+│  │ Version: 1062049351                                                                                       │
+│  │ Digest: G7qhY5KZbH9SJZRhtDEcep2Jwi8dXKXki5Y19x5vWsSP                                                      │
+│  └──                                                                                                         │
+│                                                                                                              │
+│ Transaction Kind: Programmable                                                                               │
+│ ╭──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │
+│ │ Input Objects                                                                                            │ │
+│ ├──────────────────────────────────────────────────────────────────────────────────────────────────────────┤ │
+│ │ 0   Pure Arg: Type: address, Value: "0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a" │ │
+│ ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │
+│ ╭─────────────────────────────────────────────────────────────────────────╮                                  │
+│ │ Commands                                                                │                                  │
+│ ├─────────────────────────────────────────────────────────────────────────┤                                  │
+│ │ 0  Publish:                                                             │                                  │
+│ │  ┌                                                                      │                                  │
+│ │  │ Dependencies:                                                        │                                  │
+│ │  │   0x0000000000000000000000000000000000000000000000000000000000000001 │                                  │
+│ │  │   0x0000000000000000000000000000000000000000000000000000000000000002 │                                  │
+│ │  │   0xb7e1d0005ca7a53bb38ed60070738dd03372440c4e0a09d43987e7dc46349c12 │                                  │
+│ │  │   0x69391a9f041505d76bca1377f013a71c3330512925a2ba8b66585cd459a63c68 │                                  │
+│ │  └                                                                      │                                  │
+│ │                                                                         │                                  │
+│ │ 1  TransferObjects:                                                     │                                  │
+│ │  ┌                                                                      │                                  │
+│ │  │ Arguments:                                                           │                                  │
+│ │  │   Result 0                                                           │                                  │
+│ │  │ Address: Input  0                                                    │                                  │
+│ │  └                                                                      │                                  │
+│ ╰─────────────────────────────────────────────────────────────────────────╯                                  │
+│                                                                                                              │
+│ Signatures:                                                                                                  │
+│    TA70NVE5uvg0ustwaeU1Tx+q9npVxxy6wyN9uiuDVqsZXQC4JHp0kjN5eBGUL66suiOQeDtt8sTGFigvl/KMBw==                  │
+│                                                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭───────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Transaction Effects                                                                               │
+├───────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Digest: 7GdA8FHh6HSEKtCJBtFx1hbCmyik9a4skE5pN7S4Yc3Y                                              │
+│ Status: Success                                                                                   │
+│ Executed Epoch: 1314                                                                              │
+│                                                                                                   │
+│ Created Objects:                                                                                  │
+│  ┌──                                                                                              │
+│  │ ID: 0xadd24b4f07dc8fe9f6e03e6128bc1507d7bc13256dab83a4c3cc5399f8d38500                         │
+│  │ Owner: Immutable                                                                               │
+│  │ Version: 1                                                                                     │
+│  │ Digest: AYYEGVS4iSsQfwcV8Dkwx1mtnN4qWMt7ZhqP2j5nZk17                                           │
+│  └──                                                                                              │
+│  ┌──                                                                                              │
+│  │ ID: 0xd187f4e16802dc19ab911d387de2c30b9219c1f46227b0dcd702fc7511a2a379                         │
+│  │ Owner: Account Address ( 0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a )  │
+│  │ Version: 1062049352                                                                            │
+│  │ Digest: BKbfHrYhLDwZ34cSVfkHm6ouw6ESrmNkdTaGXHRU1Szh                                           │
+│  └──                                                                                              │
+│ Mutated Objects:                                                                                  │
+│  ┌──                                                                                              │
+│  │ ID: 0x589ba83f1a1750d48d7a9a77ff534f8aa027f78bae816ed8864fe3f30da49c84                         │
+│  │ Owner: Account Address ( 0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a )  │
+│  │ Version: 1062049352                                                                            │
+│  │ Digest: FKx7vg8BxcHiBSbvCecT2ab6GpcuBWXMDXfq1B3Mvrs                                            │
+│  └──                                                                                              │
+│ Gas Object:                                                                                       │
+│  ┌──                                                                                              │
+│  │ ID: 0x589ba83f1a1750d48d7a9a77ff534f8aa027f78bae816ed8864fe3f30da49c84                         │
+│  │ Owner: Account Address ( 0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a )  │
+│  │ Version: 1062049352                                                                            │
+│  │ Digest: FKx7vg8BxcHiBSbvCecT2ab6GpcuBWXMDXfq1B3Mvrs                                            │
+│  └──                                                                                              │
+│ Gas Cost Summary:                                                                                 │
+│    Storage Cost: 465591200 MIST                                                                   │
+│    Computation Cost: 1354600000 MIST                                                              │
+│    Storage Rebate: 987901 MIST                                                                    │
+│    Non-refundable Storage Fee: 99 MIST                                                            │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Object Changes                                                                                                                                                                                                                                                                                                                              │
+├─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Created Objects:                                                                                                                                                                                                                                                                                                                            │
+│  ┌──                                                                                                                                                                                                                                                                                                                                        │
+│  │ ObjectID: 0xd187f4e16802dc19ab911d387de2c30b9219c1f46227b0dcd702fc7511a2a379                                                                                                                                                                                                                                                             │
+│  │ Sender: 0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a                                                                                                                                                                                                                                                               │
+│  │ Owner: Account Address ( 0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a )                                                                                                                                                                                                                                            │
+│  │ ObjectType: 0x2::package::UpgradeCap                                                                                                                                                                                                                                                                                                     │
+│  │ Version: 1062049352                                                                                                                                                                                                                                                                                                                      │
+│  │ Digest: BKbfHrYhLDwZ34cSVfkHm6ouw6ESrmNkdTaGXHRU1Szh                                                                                                                                                                                                                                                                                     │
+│  └──                                                                                                                                                                                                                                                                                                                                        │
+│ Mutated Objects:                                                                                                                                                                                                                                                                                                                            │
+│  ┌──                                                                                                                                                                                                                                                                                                                                        │
+│  │ ObjectID: 0x589ba83f1a1750d48d7a9a77ff534f8aa027f78bae816ed8864fe3f30da49c84                                                                                                                                                                                                                                                             │
+│  │ Sender: 0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a                                                                                                                                                                                                                                                               │
+│  │ Owner: Account Address ( 0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a )                                                                                                                                                                                                                                            │
+│  │ ObjectType: 0x2::coin::Coin<0x2::sui::SUI>                                                                                                                                                                                                                                                                                               │
+│  │ Version: 1062049352                                                                                                                                                                                                                                                                                                                      │
+│  │ Digest: FKx7vg8BxcHiBSbvCecT2ab6GpcuBWXMDXfq1B3Mvrs                                                                                                                                                                                                                                                                                      │
+│  └──                                                                                                                                                                                                                                                                                                                                        │
+│ Published Objects:                                                                                                                                                                                                                                                                                                                          │
+│  ┌──                                                                                                                                                                                                                                                                                                                                        │
+│  │ PackageID: 0xadd24b4f07dc8fe9f6e03e6128bc1507d7bc13256dab83a4c3cc5399f8d38500                                                                                                                                                                                                                                                            │
+│  │ Version: 1                                                                                                                                                                                                                                                                                                                               │
+│  │ Digest: AYYEGVS4iSsQfwcV8Dkwx1mtnN4qWMt7ZhqP2j5nZk17                                                                                                                                                                                                                                                                                     │
+│  │ Modules: andar_bahar, baccarat, blackjack, blackjack_live, chuck_a_luck, coinflip, crash, diamonds, dice, double_dice, dragon_tiger, dragon_tower, hilo, house, keno, limbo, mines, money_wheel, ore_refine, plinko, red_dog, risk_wheel, roulette, scratch_cards, sicbo, slots, three_card_poker, under_over_7, video_poker, war, wheel │
+│  └──                                                                                                                                                                                                                                                                                                                                        │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭───────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Balance Changes                                                                                   │
+├───────────────────────────────────────────────────────────────────────────────────────────────────┤
+│  ┌──                                                                                              │
+│  │ Owner: Account Address ( 0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a )  │
+│  │ CoinType: 0x2::sui::SUI                                                                        │
+│  │ Amount: -1819203299                                                                            │
+│  └──                                                                                              │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────╯
