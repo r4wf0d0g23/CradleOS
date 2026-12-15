@@ -2,20 +2,35 @@
 module cradleos_sports::sports_tests;
 use cradleos_sports::sports::{Self as book, Book, Market, Ticket, AdminCap, Entitlement};
 use sui::{test_scenario as ts, clock::{Self, Clock}, coin::{Self, Coin}, sui::SUI};
-use world::{test_helpers as wh, character::{Self, Character}, access::AdminACL, object_registry::ObjectRegistry};
+use std::string::String;
+use character::identity;
+use core::{admin_service::{Self, AdminACL}, entity::{Self, Entity}, object_registry::{Self, ObjectRegistry}};
+const ADMIN: address = @0xAD;
+fun tenant(): String { b"stillness".to_string() }
+/// Create and share a character the way the world admin does: entity, then identity.
+fun character(sc: &mut ts::Scenario, game_id: u64, world: String, owner: address): ID {
+    sc.next_tx(ADMIN); let mut registry = sc.take_shared<ObjectRegistry>(); let acl = sc.take_shared<AdminACL>();
+    let (mut e, mut req) = entity::new(&mut registry, game_id, world);
+    admin_service::verify_admin(&mut req, &acl, sc.ctx()); e.complete_request(req);
+    let mut req = identity::install(&mut e, 1, owner, sc.ctx());
+    admin_service::verify_admin(&mut req, &acl, sc.ctx()); e.complete_request(req);
+    let id = object::id(&e); e.share();
+    ts::return_shared(registry); ts::return_shared(acl); id
+}
 fun at(sc: &mut ts::Scenario, seconds: u64): Clock {
-    let mut c = clock::create_for_testing(sc.ctx()); clock::set_for_testing(&mut c, seconds * 1000); c
+    // Sui 1.86 tests share one clock that moves 1 ms per transaction and cannot go back, so a later call
+    // lands a few ms inside the requested second. The contract only reads whole seconds.
+    let mut c = clock::create_for_testing(sc.ctx());
+    if (c.timestamp_ms() < seconds * 1000) clock::set_for_testing(&mut c, seconds * 1000)
+    else assert!(c.timestamp_ms() / 1000 == seconds, 999);
+    c
 }
 fun setup(): (ts::Scenario, ID, ID) {
-    let mut sc = ts::begin(wh::admin()); wh::setup_world(&mut sc);
-    sc.next_tx(wh::admin()); book::setup_for_testing<SUI>(wh::tenant(), sc.ctx());
-    let mut registry = sc.take_shared<ObjectRegistry>(); let acl = sc.take_shared<AdminACL>();
-    let a = character::create_character(&mut registry, &acl, 101, wh::tenant(), 1, @0x11, b"A".to_string(), sc.ctx());
-    let b = character::create_character(&mut registry, &acl, 102, wh::tenant(), 1, @0x22, b"B".to_string(), sc.ctx());
-    let a_id = object::id(&a); let b_id = object::id(&b);
-    character::share_character(a, &acl, sc.ctx()); character::share_character(b, &acl, sc.ctx());
-    ts::return_shared(registry); ts::return_shared(acl);
-    sc.next_tx(wh::admin()); create(&mut sc);
+    let mut sc = ts::begin(ADMIN);
+    object_registry::init_for_testing(sc.ctx()); admin_service::init_for_testing(sc.ctx());
+    sc.next_tx(ADMIN); book::setup_for_testing<SUI>(tenant(), sc.ctx());
+    let a_id = character(&mut sc, 101, tenant(), @0x11); let b_id = character(&mut sc, 102, tenant(), @0x22);
+    sc.next_tx(ADMIN); create(&mut sc);
     (sc, a_id, b_id)
 }
 fun create(sc: &mut ts::Scenario) {
@@ -26,7 +41,7 @@ fun create(sc: &mut ts::Scenario) {
 fun h(x:u8):vector<u8> { let mut v=vector[];let mut i=0;while (i < 32){v.push_back(x);i=i+1};v }
 fun bet(sc: &mut ts::Scenario, char_id: ID, who: address, side: u8, value: u64, seconds: u64): ID {
     sc.next_tx(who); let b = sc.take_shared<Book<SUI>>(); let mut m = sc.take_shared<Market<SUI>>();
-    let player = sc.take_shared_by_id<Character>(char_id); let c = at(sc, seconds); let funds = coin::mint_for_testing<SUI>(value, sc.ctx());
+    let player = sc.take_shared_by_id<Entity>(char_id); let c = at(sc, seconds); let funds = coin::mint_for_testing<SUI>(value, sc.ctx());
     book::place_bet(&b,&mut m,&player,side,funds,&c,sc.ctx());
     ts::return_shared(b); ts::return_shared(m); ts::return_shared(player); clock::destroy_for_testing(c);
     sc.next_tx(who); sc.most_recent_id_for_sender<Ticket<SUI>>().destroy_some()
@@ -39,7 +54,7 @@ fun claim(sc:&mut ts::Scenario,who:address,id:ID,payout:u64) {
     sc.next_tx(who);if(payout>0){let c=sc.take_from_sender<Coin<SUI>>();assert!(coin::value(&c)==payout,103);coin::burn_for_testing(c);};
 }
 fun pause(sc:&mut ts::Scenario){
-    sc.next_tx(wh::admin());let mut b=sc.take_shared<Book<SUI>>();let cap=sc.take_from_sender<AdminCap>();
+    sc.next_tx(ADMIN);let mut b=sc.take_shared<Book<SUI>>();let cap=sc.take_from_sender<AdminCap>();
     book::set_paused(&mut b,&cap,true);ts::return_shared(b);ts::return_to_sender(sc,cap);
 }
 
@@ -134,5 +149,13 @@ fun early_claim(){let(mut sc,a,_)=setup();let t=bet(&mut sc,a,@0x11,1,1,1000);cl
 #[test] #[expected_failure]
 fun pool_overflow(){let(mut sc,a,b)=setup();bet(&mut sc,a,@0x11,1,18446744073709551615,1000);bet(&mut sc,b,@0x22,2,1,1000);ts::end(sc);}
 #[test] #[expected_failure(abort_code=0,location=book)]
-fun creator_wallet_cannot_bet(){let(mut sc,_,_)=setup();sc.next_tx(wh::admin());let mut r=sc.take_shared<ObjectRegistry>();let acl=sc.take_shared<AdminACL>();let ch=character::create_character(&mut r,&acl,103,wh::tenant(),1,wh::admin(),b"Creator".to_string(),sc.ctx());let id=object::id(&ch);character::share_character(ch,&acl,sc.ctx());ts::return_shared(r);ts::return_shared(acl);bet(&mut sc,id,wh::admin(),1,1,1000);ts::end(sc);}
+fun creator_wallet_cannot_bet(){let(mut sc,_,_)=setup();sc.next_tx(ADMIN);let id=character(&mut sc,103,tenant(),ADMIN);bet(&mut sc,id,ADMIN,1,1,1000);ts::end(sc);}
+#[test] #[expected_failure(abort_code=0,location=book)]
+fun other_tenant_character_cannot_bet(){let(mut sc,_,_)=setup();sc.next_tx(ADMIN);let id=character(&mut sc,104,b"utopia".to_string(),@0x33);bet(&mut sc,id,@0x33,1,1,1000);ts::end(sc);}
+#[test] #[expected_failure(abort_code=core::entity::EComponentMissing)]
+fun entity_without_identity_cannot_bet(){let(mut sc,_,_)=setup();sc.next_tx(ADMIN);
+    let mut registry=sc.take_shared<ObjectRegistry>();let acl=sc.take_shared<AdminACL>();
+    let (mut e,mut req)=entity::new(&mut registry,105,tenant());admin_service::verify_admin(&mut req,&acl,sc.ctx());e.complete_request(req);
+    let id=object::id(&e);e.share();ts::return_shared(registry);ts::return_shared(acl);
+    bet(&mut sc,id,@0x44,1,1,1000);ts::end(sc);}
 

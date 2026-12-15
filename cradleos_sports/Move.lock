@@ -4,6 +4,36 @@
 [move]
 version = 4
 
+[pinned.live.MoveStdlib]
+source = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/move-stdlib", rev = "2177079a531428cdd05fc726d1fe539ea82ca34c" }
+use_environment = "live"
+manifest_digest = "C4FE4C91DE74CBF223B2E380AE40F592177D21870DC2D7EB6227D2D694E05363"
+deps = {}
+
+[pinned.live.Sui]
+source = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/sui-framework", rev = "2177079a531428cdd05fc726d1fe539ea82ca34c" }
+use_environment = "live"
+manifest_digest = "060062A11B4025A404EC38D707C26DA529688ECBF6E36D1146D40988B7117A76"
+deps = { MoveStdlib = "MoveStdlib" }
+
+[pinned.live.character]
+source = { git = "https://github.com/evefrontier/world-contracts.git", subdir = "contracts/character", rev = "10a77a50d85fb1d431e4df808741034997c1a160" }
+use_environment = "live"
+manifest_digest = "0CACBC94334FFC6B800725EAC6CD04F03994B9F5DA6D61930B39A6D793904823"
+deps = { core = "core", std = "MoveStdlib", sui = "Sui" }
+
+[pinned.live.core]
+source = { git = "https://github.com/evefrontier/world-contracts.git", subdir = "contracts/core", rev = "10a77a50d85fb1d431e4df808741034997c1a160" }
+use_environment = "live"
+manifest_digest = "584BC37CD6D2D4CB7189F1516D9ADCE04F9E5700FD1DBAE1D39DACA8A767D2FD"
+deps = { std = "MoveStdlib", sui = "Sui" }
+
+[pinned.live.cradleos_sports]
+source = { root = true }
+use_environment = "live"
+manifest_digest = "FC88A45C1BF2231A0738510B277325C49B8987244AD3677FEFE20F418F8AC129"
+deps = { character = "character", core = "core", std = "MoveStdlib", sui = "Sui" }
+
 [pinned.testnet_stillness.MoveStdlib]
 source = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/move-stdlib", rev = "83f11dc85d5695a57894329b005b78d75f9bb059" }
 use_environment = "testnet_stillness"

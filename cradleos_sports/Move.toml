@@ -1,7 +1,13 @@
 [package]
 name = "cradleos_sports"
 edition = "2024"
+
 [dependencies]
-world = { local = "../world-contracts/contracts/world" }
+# Cycle 8 world, pinned to world-contracts v1.1.31. A bettor must pass their character entity:
+# character::identity::owner must equal the sender and the entity's tenant must match the market.
+core = { git = "https://github.com/evefrontier/world-contracts.git", subdir = "contracts/core", rev = "10a77a50d85fb1d431e4df808741034997c1a160" }
+character = { git = "https://github.com/evefrontier/world-contracts.git", subdir = "contracts/character", rev = "10a77a50d85fb1d431e4df808741034997c1a160" }
+
 [environments]
-testnet_stillness = "4c78adac"
+# "live" is the world-contracts name for the Stillness deployment on Sui testnet.
+live = "4c78adac"

@@ -3,7 +3,8 @@
 module cradleos_sports::sports;
 use std::string::{Self, String};
 use sui::{balance::{Self, Balance}, coin::{Self, Coin}, clock::Clock, event, table::{Self, Table}};
-use world::character::{Self, Character};
+use core::entity::Entity;
+use character::identity;
 const EAuthority: u64 = 0;
 const ETerms: u64 = 1;
 const EClosed: u64 = 2;
@@ -104,7 +105,7 @@ public fun create_market<T>(
     transfer::share_object(market);
 }
 public fun place_bet<T>(
-    book: &Book<T>, market: &mut Market<T>, player: &Character, side: u8,
+    book: &Book<T>, market: &mut Market<T>, player: &Entity, side: u8,
     funds: Coin<T>, clock: &Clock, ctx: &mut TxContext,
 ) {
     assert!(book.version == VERSION && market.version == VERSION, EVersion);
@@ -112,7 +113,9 @@ public fun place_bet<T>(
     assert!(!book.paused, EPaused);
     assert!(market.result == 0 && clock.timestamp_ms() / 1000 < market.cutoff, EClosed);
     assert!(side == 1 || side == 2, ETerms);
-    assert!(player.character_address() == ctx.sender() && player.tenant() == market.tenant, EAuthority);
+    // Cycle 8: a character is a world Entity with the identity component. `identity::owner` aborts for
+    // an entity without one; the tenant comes from the entity's registry key.
+    assert!(identity::owner(player) == ctx.sender() && player.key().tenant() == market.tenant, EAuthority);
     assert!(ctx.sender() != market.creator && ctx.sender() != market.reporter, EAuthority);
     let stake = coin::value(&funds);
     assert!(stake > 0, EAmount);
