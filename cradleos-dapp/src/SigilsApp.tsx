@@ -18,6 +18,7 @@ import {
   type CatalogKind,
 } from "./lib/sigils/current";
 import { fixed } from "./lib/worldV1/deployment";
+import { isMuted, playPowerOn, toggleMuted } from "./lib/sound";
 import "./styles/sigils.css";
 
 const Arcade = lazy(() =>
@@ -26,13 +27,13 @@ const Arcade = lazy(() =>
   })),
 );
 const pages = {
-  dashboard: "World",
+  dashboard: "Dashboard",
   structures: "Assembly Status",
-  query: "Riders",
   intel: "Intel",
   "known-space": "Known Space",
-  gamedata: "Game Data",
   arcade: "Arcade",
+  query: "Riders",
+  gamedata: "Game Data",
 };
 type Page = keyof typeof pages | "retired";
 const aliases: Record<string, Page> = {
@@ -335,7 +336,7 @@ function Catalog() {
   return (
     <>
       <h2>Game Data</h2>
-      <p>World API reference · Client build unverified</p>
+      <p>Stillness · World API</p>
       <label>
         Catalog{" "}
         <select
@@ -355,27 +356,52 @@ export default function SigilsApp() {
   const page = useSyncExternalStore(subscribe, () =>
     resolvePage(location.pathname, location.hash),
   );
+  const [compactEntry, setCompactEntry] = useState(() => page !== "dashboard" && page !== "retired");
+  const kiosk = compactEntry && page !== "dashboard" && page !== "retired";
+  const [muted, setMuted] = useState(isMuted);
   return (
-    <div className="sigils">
-      <header>
-        <a className="brand" href="/#/dashboard">
-          CradleOS
-        </a>
-        <h1>Cycle 8 · Sigils</h1>
-        <p>Stillness · Read-only</p>
-        <nav aria-label="Main">
+    <div className={`app-shell sigils${kiosk ? " sigils-kiosk" : ""}`}>
+      <a className="sigils-skip" href="#sigils-content" onClick={event => {
+        event.preventDefault();
+        document.getElementById("sigils-content")?.focus();
+      }}>Skip to content</a>
+      {!kiosk && <>
+        <div className="sigils-status">
+          <div className="cycle-status"><strong>Cycle 8 · Sigils</strong> · <a href={upstream}>World manifest ↗</a></div>
+          <div className="sigils-utilities">
+            <button type="button" aria-label={muted ? "Unmute UI sounds" : "Mute UI sounds"}
+              aria-pressed={muted} onClick={() => {
+                const next = toggleMuted();
+                setMuted(next);
+                if (!next) playPowerOn();
+              }}>{muted ? "Sound off" : "Sound on"}</button>
+            <span>Read-only</span>
+          </div>
+        </div>
+        <header className="hud-panel sigils-masthead">
+          <p className="sigils-eyebrow">EVE FRONTIER &nbsp;·&nbsp; SUI TESTNET &nbsp;·&nbsp; HACKATHON 2026 WINNER</p>
+          <h1>C<span>radle</span>OS</h1>
+          <button className="sigils-reload" aria-label="Reload" title="Reload" onClick={() => location.reload()}>↻</button>
+          <p className="sigils-features">Assembly Status &nbsp;·&nbsp; Intel &nbsp;·&nbsp; Known Space &nbsp;·&nbsp; Arcade &nbsp;·&nbsp; Riders &nbsp;·&nbsp; Game Data</p>
+          <img src={`${import.meta.env.BASE_URL}ef-wordmark.svg`} alt="EVE FRONTIER" />
+          <p className="sigils-network">Stillness · Sui testnet</p>
+        </header>
+      </>}
+      <nav className="sigils-tabs" aria-label="Main">
+          {kiosk && <a href="/#/dashboard" onClick={() => setCompactEntry(false)}>← Home</a>}
           {Object.entries(pages).map(([key, label]) => (
             <a
               key={key}
               aria-current={page === key ? "page" : undefined}
               href={`/#/${key}`}
+              onClick={key === "dashboard" ? () => setCompactEntry(false) : undefined}
             >
               {label}
             </a>
           ))}
-        </nav>
-      </header>
-      <main key={page}>
+      </nav>
+      <main key={page} id="sigils-content" tabIndex={-1} className="content-panel">
+        <div className="hud-panel sigils-panel">
         <Suspense fallback={<p>Loading…</p>}>
           {page === "dashboard" ? (
             <Deployment />
@@ -397,7 +423,9 @@ export default function SigilsApp() {
             </>
           )}
         </Suspense>
+        </div>
       </main>
+      <footer className="sigils-footer"><a href="/" aria-label="CradleOS home">CradleOS</a><span>Stillness · Read-only</span><a href="/guide/">Guide ↗</a></footer>
     </div>
   );
 }

@@ -10,3 +10,4 @@ Raw’s standing direction, October 9, 2026: **simple information, nothing else.
 - Preserve real content: articles, lore, item descriptions, user-authored messages and decision-useful game rules/paytables.
 - Keep detailed reasoning and provenance in repository documentation/release receipts.
 - Presentation changes must not alter balances, permissions, safety gates or telemetry semantics.
+- A world-cycle migration changes data and available actions, not the interface standard. Preserve the existing masthead, type, HUD panels, tab navigation, compact deep links and guide styling. Remove unavailable actions rather than replacing the shell.

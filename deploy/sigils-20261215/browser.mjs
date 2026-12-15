@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 const base = process.argv[2];
 assert.ok(/^https?:\/\//.test(base));
-const browser=await chromium.launch({headless:true,chromiumSandbox:true,executablePath:process.env.CHROMIUM_PATH});
+const browser=await chromium.launch({headless:true,chromiumSandbox:true,executablePath:process.env.CHROMIUM_PATH,args:['--no-proxy-server']});
 const checks=[],errors=[];
 try {
-  for (const path of ['/comic','/origins','/archive','/casino','/gates','/tribe','/data/comics.json','/comics/echoes-of-stillness/film/ch1/transcript.txt','/comics/echoes-of-stillness/film/ch2/poster.jpg','/data/game-data-cycle7-3573151/items.json','/data/icons-cycle7-3573151/cradleos-icons-cycle7-3573151.zip','/partners/metrics','/assets/app-DPA7CoBC.js']) {
-    const response=await fetch(base+path);assert.equal(response.status,404,path);assert.match(await response.text(),/Page unavailable/,path);checks.push({path,status:404});
+  for (const path of ['/comic','/origins','/archive','/casino','/gates','/tribe','/data/comics.json','/comics/echoes-of-stillness/film/ch1/transcript.txt','/comics/echoes-of-stillness/film/ch2/poster.jpg','/data/game-data-cycle7-3573151/items.json','/data/icons-cycle7-3573151/cradleos-icons-cycle7-3573151.zip','/partners/metrics','/assets/app-DPA7CoBC.js','/casino/cards/dice.webp','/casino/cards/plinko.webp','/assets/casino/xeroti/xeroti-hero.webp']) {
+    const response=await fetch(base+path);const text=await response.text();if(response.status!==404 || !/Page unavailable/.test(text)) errors.push({path,expected:404,actual:response.status});checks.push({path,status:response.status});
   }
   for(const path of ['/api/origins/chapter-1/video','/api/origins/chapter-2/video','/api/icons','/api/icons/v1','/api/owned-count','/api/owned-objects','/api/owned-structures','/api/resolve-character']) {
     const response=await fetch(base+path);assert.equal(response.status,410,path);assert.match(response.headers.get('cache-control')??'',/no-store/,path);checks.push({path,status:410});
@@ -35,5 +35,5 @@ try {
     for (const url of await page.locator('img[src*="arcade/"]').evaluateAll(images=>images.map(img=>img.src))) {const response=await context.request.get(url);assert.equal(response.status(),200,url);assert.match(response.headers()['content-type'],/image\/webp/,url);}
     assert.equal(await page.evaluate(()=>window.walletProbes),0);assert.equal(requests.some(url=>url.includes('keeper.reapers.shop/index') || url.includes('keeper.reapers.shop/known-space')),false);await context.close();
   }
-  assert.deepEqual(errors,[]);console.log(JSON.stringify({base,checks,errors},null,2));
+  console.log(JSON.stringify({base,checks,errors},null,2));assert.deepEqual(errors,[]);
 } finally {await browser.close();}

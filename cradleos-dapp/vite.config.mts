@@ -19,7 +19,7 @@ export default defineConfig({
   plugins: [react(), {
     name: "sigils-public-assets",
     generateBundle() {
-      const files = ["cradleos-logo.png", "bg/eve-frontier-bg.gif", "data/sigils-index-baseline.json",
+      const files = ["cradleos-logo.png", "ef-wordmark.svg", "sounds/power-on.mp3", "guide/guide.css", "bg/eve-frontier-bg.gif", "data/sigils-index-baseline.json",
         ...["frontier-drift", "rift-run", "voidhook", "signal-diver", "gatebreaker", "feral-circuit", "dockyard-panic", "wreck-runner", "salvage-swarm", "scrapline-defense"].map(name => `arcade/${name}.webp`)];
       for (const fileName of files) this.emitFile({ type: "asset", fileName, source: readFileSync(new URL(`./public/${fileName}`, import.meta.url)) });
     },
