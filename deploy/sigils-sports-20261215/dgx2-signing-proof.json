@@ -1,0 +1,17 @@
+{
+  "host": "spark-2def",
+  "wallet": "0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a",
+  "label": "cradleos_sports Cycle 8 publish",
+  "source": "live keystore on DGX2",
+  "keystoreMode": "0600",
+  "challengeBase64": "Q3JhZGxlT1MgcHVibGlzaCBzaWduaW5nIHByb29mIE9OTFkuIE5vdCBhIHRyYW5zYWN0aW9uLiBjcmFkbGVvc19zcG9ydHMgQ3ljbGUgOCBwdWJsaXNoIMK3IHNwYXJrLTJkZWYgwrcgMjAyNi0xMi0xNVQxNToxODo1My45MDVaIMK3IGQ5Y2QxODM4ZmNmMmNmZmQ2NWM1ZDUyNjMzYWIzNTQw",
+  "digestHex": "1b85d3c2218b53c785f0256f2976e3386b4072998e0085132461737d00d4eedd",
+  "signature": "AIBvyY93916XDuc/2q5ZwaG4ojcdK7IaEZjimvnwbEqRmmOVYvopVa8zYkUyGH2qw0pF9awz5WyJ/uUbsTElOAiHR3xUygRKOEQbNDsGe+8xtMY8FaglXCWbswRfrr4wCw==",
+  "signatureType": "SuiPersonalMessage",
+  "checkedAt": "2026-12-15T15:18:53.905Z",
+  "transactionSubmitted": false,
+  "sdkVerification": {
+    "valid": true,
+    "address": "0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a"
+  }
+}

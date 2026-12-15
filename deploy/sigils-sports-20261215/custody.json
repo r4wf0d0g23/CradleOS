@@ -1,0 +1,24 @@
+{
+  "publisher": "0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a",
+  "upgradeCapDestination": "0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a",
+  "bootstrapCapDestination": "0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a",
+  "bootstrapCapNote": "The BootstrapCap stays unused with the publish wallet. create_book consumes it and fixes the coin and the reporter for good; it is not run until the operator confirms both.",
+  "signingHost": "spark-2def (DGX2), live Sui keystore",
+  "chain": "4c78adac (Sui testnet), client environment alias live",
+  "operatorMessage": "1582396627606569075",
+  "operatorInstruction": "Stop all cycle 7 books. Migrate to cycle 8.",
+  "procedureInstruction": "1582391863116046337 (publishes are signed from DGX2)",
+  "signingProof": "1b85d3c2218b53c785f0256f2976e3386b4072998e0085132461737d00d4eedd",
+  "signingProofCheckedAt": "2026-12-15T15:18:53.905Z",
+  "backups": [
+    {
+      "location": "agent-nav-jetson2:/home/agent-nav/.local/share/cradleos-backups/deploy-wallet-177583b2ee",
+      "lastSignature": "2026-10-30T15:53:56Z",
+      "verifiedToday": false,
+      "observed": "SSH to the host timed out on 2026-12-15 at 15:19Z."
+    }
+  ],
+  "verifiedCopies": "DGX2 live keystore only. Losing this disk before a backup is re-verified loses the UpgradeCap and every capability this wallet holds.",
+  "package": "cradleos_sports at source commit 4dda85a (reviewed: anthropic/claude-opus-5-5, GO with conditions)",
+  "recordedBeforePublish": "2026-12-15T15:19:17.757Z"
+}

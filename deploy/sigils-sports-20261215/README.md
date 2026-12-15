@@ -1,6 +1,13 @@
 # Sports book on the Cycle 8 world · contract port, 15 December 2026
 
-Status: **source ported, tested and reviewed (commit 4dda85a). Not published on chain.** No Book exists for the new world and no funds have moved.
+Status: **package published on Sui testnet for the Cycle 8 world on 15 December 2026 (15:19Z). No Book exists yet and no funds have moved.** Do not publish it again.
+
+## Published
+- Package `0xe52265f5cf110367237e7d00aaf126afdc46f0c73ff66836cc6fb2439ea8b707` (module `sports`), digest `H5wiBBkPciKnANg3JLzMMFPdTVDkE38tpgcgx373qieG`, source commit `4dda85a`.
+- UpgradeCap `0x96bfff1a9c128c27ecb4d42cb0904eedde8df951b989f19f928ea7774a8bf6b2` and BootstrapCap `0x94bfe6cb8ccbd3eca23f1495ee6e43d0a770f05098cc627e9160dae0dfc77eca`, both owned by the publish wallet `0x177583b2ee07dc6ce8056e49fda83637c996b9143adf651a8de5ebe03699b91a`.
+- Links only the Sui framework and the Cycle 8 `core` and `character` packages. Checked on chain independently of the CLI output: `onchain.json`.
+- Signed on DGX2 under section 8: `dgx2-signing-proof.json`, `custody.json`, `publish-dry-run.txt`, `publish-output.txt`. DGX2 holds the only verified copy of the key; the Jetson2 backup could not be reached today.
+- **Next step is an operator decision:** `create_book` consumes the BootstrapCap and fixes the coin and the reporter permanently (conditions 1 and 2 below). It has not been run.
 
 ## What changed
 The Cycle 7 package (`0x7b705d0e74b7b8c5e8874db91e0cf717a89f8413d6e0a146398a7d4b1ceeb2c6`) required a `world::character::Character` owned by the sender in the market's tenant. In Cycle 8 a character is a `core::entity::Entity` carrying the `character::identity` component.
