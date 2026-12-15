@@ -1,0 +1,25 @@
+{
+  "cycle": 8,
+  "tenant": "stillness",
+  "genesis": "69WiPg3DAQiwdxfncX6wYQ2siKwAe6L9BZthQea3JNMD",
+  "world": "0x69391a9f041505d76bca1377f013a71c3330512925a2ba8b66585cd459a63c68",
+  "firstCheckpoint": 417847467,
+  "through": {
+    "sequenceNumber": 418206964,
+    "timestamp": "2026-12-15T11:02:18.595Z"
+  },
+  "streams": [
+    {
+      "stream": "characters",
+      "checkpoint": 418206964,
+      "observed": 2
+    },
+    {
+      "stream": "killmails",
+      "checkpoint": 418206964,
+      "observed": 0
+    }
+  ],
+  "observedSystems": 0,
+  "gateTopology": false
+}

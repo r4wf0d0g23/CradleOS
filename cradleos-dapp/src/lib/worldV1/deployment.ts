@@ -1,9 +1,6 @@
-/** No Stillness modular deployment was observed on 2026-12-02.
- * Type origins and call targets must be independently proven before activation.
- * See deploy/upstream-six-20261202/capability-audit.md. Test MVR is not live.
- */
+import world from '../sigils/world.json';
 export type V1Deployment = { tenant: string; chain: 'sui:testnet'; coreOrigin: string; variantOrigin: string; variantRegistry: string; powerOrigin: string; powerTarget: string };
-export const STILLNESS_V1: V1Deployment | null = null;
+export const STILLNESS_V1: V1Deployment | null = {tenant:'stillness',chain:'sui:testnet',coreOrigin:world.packages.core.originalId,variantOrigin:world.packages.variant.originalId,variantRegistry:world.sharedObjects.variantRegistry.id,powerOrigin:world.packages.power.originalId,powerTarget:world.packages.power.publishedAt};
 export function requireV1(deployment: V1Deployment | null): V1Deployment {
   if (!deployment || deployment.tenant !== 'stillness' || deployment.chain !== 'sui:testnet') throw Error('Modular world unavailable on Stillness.');
   return deployment;

@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
-import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
 
 // VITE_BASE MUST be set explicitly for production builds:
 //   CradleOS (Stillness): VITE_BASE=/CradleOS/
@@ -15,18 +15,16 @@ const base =
     : "/");
 
 export default defineConfig({
-  plugins: [react()],
-  base,
-  build: {
-    rollupOptions: {
-      input: {
-        app: fileURLToPath(new URL("./index.html", import.meta.url)),
-        partnerMetrics: fileURLToPath(
-          new URL("./partners/metrics/index.html", import.meta.url),
-        ),
-      },
+  publicDir: "sigils-public",
+  plugins: [react(), {
+    name: "sigils-public-assets",
+    generateBundle() {
+      const files = ["cradleos-logo.png", "bg/eve-frontier-bg.gif", "data/sigils-index-baseline.json",
+        ...["frontier-drift", "rift-run", "voidhook", "signal-diver", "gatebreaker", "feral-circuit", "dockyard-panic", "wreck-runner", "salvage-swarm", "scrapline-defense"].map(name => `arcade/${name}.webp`)];
+      for (const fileName of files) this.emitFile({ type: "asset", fileName, source: readFileSync(new URL(`./public/${fileName}`, import.meta.url)) });
     },
-  },
+  }],
+  base,
   server: {
     host: "0.0.0.0",
     port: 5173,

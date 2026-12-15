@@ -44,10 +44,10 @@ it('requires an authentic digest plus explicit successful outcome', () => {
  for (const r of [null,{},{$kind:'FailedTransaction'},{$kind:'Transaction',Transaction:{digest}},{$kind:'Transaction',Transaction:{digest:'success',status:{success:true}}}]) expect(()=>confirmedDigest(r)).toThrow();
  expect(confirmedDigest({$kind:'Transaction',Transaction:{digest,status:{success:true}}})).toBe(digest);
 });
-it('keeps all modular Stillness reads disabled without a proven deployment', async () => {
+it('rejects modular reads when a deployment is explicitly unavailable', async () => {
  expect(()=>requireV1(null)).toThrow();
- await expect(readVariant({tenant:'stillness',type_id:'1',variant_id:'2'})).rejects.toThrow(/unavailable/);
- await expect(readManifest(id(1))).rejects.toThrow(/unavailable/);
+ await expect(readVariant({tenant:'stillness',type_id:'1',variant_id:'2'},null)).rejects.toThrow(/unavailable/);
+ await expect(readManifest(id(1),null)).rejects.toThrow(/unavailable/);
 });
 it('retains exact integers and rejects floats and overflow', () => {
  expect(uint('18446744073709551615')).toBe(18446744073709551615n);

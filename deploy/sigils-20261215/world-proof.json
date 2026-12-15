@@ -1,0 +1,265 @@
+{
+  "observedAt": "2026-12-15T10:56:48.780Z",
+  "url": "https://raw.githubusercontent.com/evefrontier/world-contracts/10a77a50d85fb1d431e4df808741034997c1a160/deployments/live/world.json",
+  "sha256": "63acef309e60109d00160c85553f76ecf167d4e6bfdd9d89980de4c45f146819",
+  "graphql": "https://graphql.testnet.sui.io/graphql",
+  "resolution": {
+    "@evefrontier/world-inventory": {
+      "package_id": "0x08f6ccd3c9759f6982d9275d4300315f4d3daf58db106435efb344498b5da53d"
+    },
+    "@evefrontier/world-generic-module": {
+      "package_id": "0xb97572a176f61aee470d4bd663b90ff5e81e1c3992a36d62f0aca70597661837"
+    },
+    "@evefrontier/world-killmail": {
+      "package_id": "0x28b3e4df4b981306ca71d4553987ec59fa528c24061ceb53bcaeb86ac4efc6a6"
+    },
+    "@evefrontier/world-metadata": {
+      "package_id": "0x2feb4f4e7ddadb053c445426e5104d2482b64f2f8b3803c914cf4974da3b0254"
+    },
+    "@evefrontier/world-variant": {
+      "package_id": "0x36c569fed82d786c3fe6edc31e85252df8d6ac585da471f86c2a2b04aeaafc4f"
+    },
+    "@evefrontier/world-core": {
+      "package_id": "0x69391a9f041505d76bca1377f013a71c3330512925a2ba8b66585cd459a63c68"
+    },
+    "@evefrontier/world-creation": {
+      "package_id": "0xb62f90d0907fc4a76d94b8ff3446ef17f44a203663c6d85945ed54d628042281"
+    },
+    "@evefrontier/world-power": {
+      "package_id": "0x83d87ac49045b7a439fb03ea9453bbfa75b783a733a13ae90145fed943e2c72f"
+    },
+    "@evefrontier/currency": {
+      "package_id": "0x6650288590f434ffcd4d12b00486980cfd686d70da31c72e115847b199dea363"
+    },
+    "@evefrontier/world-character": {
+      "package_id": "0xb7e1d0005ca7a53bb38ed60070738dd03372440c4e0a09d43987e7dc46349c12"
+    }
+  },
+  "data": {
+    "chainIdentifier": "69WiPg3DAQiwdxfncX6wYQ2siKwAe6L9BZthQea3JNMD",
+    "checkpoint": {
+      "sequenceNumber": 418205470,
+      "timestamp": "2026-12-15T10:56:47.412Z"
+    },
+    "objectRegistry": {
+      "address": "0x38c29224449f6ddac6ea6c0d0680ebb318c4c373daeb25d6847e9c366f0e2ac8",
+      "asMoveObject": {
+        "owner": {
+          "__typename": "Shared",
+          "initialSharedVersion": 656380343
+        },
+        "contents": {
+          "type": {
+            "repr": "0x69391a9f041505d76bca1377f013a71c3330512925a2ba8b66585cd459a63c68::object_registry::ObjectRegistry"
+          }
+        }
+      }
+    },
+    "adminAcl": {
+      "address": "0x88314f99190dcee8998b261ff2d1668bd1af379d10f684bbfe61e9517a73d2eb",
+      "asMoveObject": {
+        "owner": {
+          "__typename": "Shared",
+          "initialSharedVersion": 656380343
+        },
+        "contents": {
+          "type": {
+            "repr": "0x69391a9f041505d76bca1377f013a71c3330512925a2ba8b66585cd459a63c68::admin_service::AdminACL"
+          }
+        }
+      }
+    },
+    "variantRegistry": {
+      "address": "0xe37bdab5d996f480644671c70340974523d0b8e8ac2505611904afeab0feb072",
+      "asMoveObject": {
+        "owner": {
+          "__typename": "Shared",
+          "initialSharedVersion": 656380347
+        },
+        "contents": {
+          "type": {
+            "repr": "0x36c569fed82d786c3fe6edc31e85252df8d6ac585da471f86c2a2b04aeaafc4f::variant::VariantRegistry"
+          }
+        }
+      }
+    },
+    "killmailRegistry": {
+      "address": "0x638079777acca86502e0f0e64c96a01e03b366e2da40b148d4e8370333ef93ca",
+      "asMoveObject": {
+        "owner": {
+          "__typename": "Shared",
+          "initialSharedVersion": 656380351
+        },
+        "contents": {
+          "type": {
+            "repr": "0x28b3e4df4b981306ca71d4553987ec59fa528c24061ceb53bcaeb86ac4efc6a6::registry::KillmailRegistry"
+          }
+        }
+      }
+    },
+    "eveCurrency": {
+      "address": "0x9edcd6fb4c430845ff1309edffbd5f20b15e67855f153713678b862bfd169434",
+      "asMoveObject": {
+        "owner": {
+          "__typename": "Shared",
+          "initialSharedVersion": 1127700522
+        },
+        "contents": {
+          "type": {
+            "repr": "0x0000000000000000000000000000000000000000000000000000000000000002::coin_registry::Currency<0x6650288590f434ffcd4d12b00486980cfd686d70da31c72e115847b199dea363::EVE::EVE>"
+          }
+        }
+      }
+    },
+    "core": {
+      "address": "0x69391a9f041505d76bca1377f013a71c3330512925a2ba8b66585cd459a63c68",
+      "asMovePackage": {
+        "address": "0x69391a9f041505d76bca1377f013a71c3330512925a2ba8b66585cd459a63c68"
+      },
+      "previousTransaction": {
+        "digest": "7sfNFciBgqKZuwwGBcEutjNcf3H7gW5rLXxmpMDaCkWZ",
+        "effects": {
+          "checkpoint": {
+            "sequenceNumber": 417847467,
+            "timestamp": "2026-12-14T13:02:55.046Z"
+          }
+        }
+      }
+    },
+    "character": {
+      "address": "0xb7e1d0005ca7a53bb38ed60070738dd03372440c4e0a09d43987e7dc46349c12",
+      "asMovePackage": {
+        "address": "0xb7e1d0005ca7a53bb38ed60070738dd03372440c4e0a09d43987e7dc46349c12"
+      },
+      "previousTransaction": {
+        "digest": "HUNW6DUz4sFzn1d274mxphfsgeGQjtss7Dy75dziwS6o",
+        "effects": {
+          "checkpoint": {
+            "sequenceNumber": 417847474,
+            "timestamp": "2026-12-14T13:02:56.632Z"
+          }
+        }
+      }
+    },
+    "metadata": {
+      "address": "0x2feb4f4e7ddadb053c445426e5104d2482b64f2f8b3803c914cf4974da3b0254",
+      "asMovePackage": {
+        "address": "0x2feb4f4e7ddadb053c445426e5104d2482b64f2f8b3803c914cf4974da3b0254"
+      },
+      "previousTransaction": {
+        "digest": "EKq6cB6QcL6857DrZ5nkeTR5Y3UpYqWn4sbjBFfbU1DF",
+        "effects": {
+          "checkpoint": {
+            "sequenceNumber": 417847481,
+            "timestamp": "2026-12-14T13:02:58.191Z"
+          }
+        }
+      }
+    },
+    "creation": {
+      "address": "0xb62f90d0907fc4a76d94b8ff3446ef17f44a203663c6d85945ed54d628042281",
+      "asMovePackage": {
+        "address": "0xb62f90d0907fc4a76d94b8ff3446ef17f44a203663c6d85945ed54d628042281"
+      },
+      "previousTransaction": {
+        "digest": "HQ93bA8Y7KuvVv7SHL7DWKVeJ2WTxPk9RtDpGaqzJDh8",
+        "effects": {
+          "checkpoint": {
+            "sequenceNumber": 417847488,
+            "timestamp": "2026-12-14T13:02:59.756Z"
+          }
+        }
+      }
+    },
+    "variant": {
+      "address": "0x36c569fed82d786c3fe6edc31e85252df8d6ac585da471f86c2a2b04aeaafc4f",
+      "asMovePackage": {
+        "address": "0x36c569fed82d786c3fe6edc31e85252df8d6ac585da471f86c2a2b04aeaafc4f"
+      },
+      "previousTransaction": {
+        "digest": "2s1oaoehN1dYat5ysLkmzBtxGyew3Bm8VR3bjQZqb8sn",
+        "effects": {
+          "checkpoint": {
+            "sequenceNumber": 417847495,
+            "timestamp": "2026-12-14T13:03:01.337Z"
+          }
+        }
+      }
+    },
+    "power": {
+      "address": "0x83d87ac49045b7a439fb03ea9453bbfa75b783a733a13ae90145fed943e2c72f",
+      "asMovePackage": {
+        "address": "0x83d87ac49045b7a439fb03ea9453bbfa75b783a733a13ae90145fed943e2c72f"
+      },
+      "previousTransaction": {
+        "digest": "7kZa8dhN465NHhUFFJRQewYHSBPqnoMxUXwbd5QhhbHo",
+        "effects": {
+          "checkpoint": {
+            "sequenceNumber": 417847504,
+            "timestamp": "2026-12-14T13:03:03.346Z"
+          }
+        }
+      }
+    },
+    "inventory": {
+      "address": "0x08f6ccd3c9759f6982d9275d4300315f4d3daf58db106435efb344498b5da53d",
+      "asMovePackage": {
+        "address": "0x08f6ccd3c9759f6982d9275d4300315f4d3daf58db106435efb344498b5da53d"
+      },
+      "previousTransaction": {
+        "digest": "BLxJsaN9JQUjbtLrMxdMvoAhfqVhw1YTnyNwpmBG25bq",
+        "effects": {
+          "checkpoint": {
+            "sequenceNumber": 417847513,
+            "timestamp": "2026-12-14T13:03:05.339Z"
+          }
+        }
+      }
+    },
+    "generic_module": {
+      "address": "0xb97572a176f61aee470d4bd663b90ff5e81e1c3992a36d62f0aca70597661837",
+      "asMovePackage": {
+        "address": "0xb97572a176f61aee470d4bd663b90ff5e81e1c3992a36d62f0aca70597661837"
+      },
+      "previousTransaction": {
+        "digest": "G4Bf8ggB2wrqMKu7zDCGuiCU9hGMXfYsFmZ9fa593aei",
+        "effects": {
+          "checkpoint": {
+            "sequenceNumber": 417847521,
+            "timestamp": "2026-12-14T13:03:07.148Z"
+          }
+        }
+      }
+    },
+    "killmail": {
+      "address": "0x28b3e4df4b981306ca71d4553987ec59fa528c24061ceb53bcaeb86ac4efc6a6",
+      "asMovePackage": {
+        "address": "0x28b3e4df4b981306ca71d4553987ec59fa528c24061ceb53bcaeb86ac4efc6a6"
+      },
+      "previousTransaction": {
+        "digest": "HZMyWjSMuMZs2omGJkonqm45WeYzG2u93F6Uba34cNGU",
+        "effects": {
+          "checkpoint": {
+            "sequenceNumber": 417847528,
+            "timestamp": "2026-12-14T13:03:08.702Z"
+          }
+        }
+      }
+    },
+    "currency": {
+      "address": "0x6650288590f434ffcd4d12b00486980cfd686d70da31c72e115847b199dea363",
+      "asMovePackage": {
+        "address": "0x6650288590f434ffcd4d12b00486980cfd686d70da31c72e115847b199dea363"
+      },
+      "previousTransaction": {
+        "digest": "8iQVswhAh2xedVcgyiwKyE3WDqHzsiULE4vXV4TApz2E",
+        "effects": {
+          "checkpoint": {
+            "sequenceNumber": 417850248,
+            "timestamp": "2026-12-14T13:13:11.590Z"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=CradleOS Sigils public event index (read-only on chain)
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.openclaw-captain/workspace/worktrees/cradleos-cycle7-20261002/cradleos-dapp
+ExecStart=/usr/bin/node scripts/sigils-index.mjs
+TimeoutStartSec=120
+UMask=0077
+NoNewPrivileges=true

@@ -10,7 +10,6 @@ function entries(value: unknown): Array<{ key: unknown; value: unknown }> {
 }
 /** Decode one projected_snapshot return. Never pass last-settled PowerGrid storage.
  * Clock is the exact clock supplied to that simulation, not browser Date.now().
- * No runtime projector is enabled until the Stillness deployment is verified.
  */
 export function parseProjectedPower(snapshot: unknown, clockMs: string) {
   const f = storageRecord(snapshot), clock = uint(clockMs);

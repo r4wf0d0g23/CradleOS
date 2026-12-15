@@ -1,0 +1,321 @@
+import { bcs } from "@mysten/sui/bcs";
+import { deriveObjectID } from "@mysten/sui/utils";
+import { parseProjectedPower } from "../worldV1/power";
+import world from "./world.json";
+
+export { world };
+export const upstream =
+  "https://github.com/evefrontier/world-contracts/blob/10a77a50d85fb1d431e4df808741034997c1a160/deployments/live/world.json";
+export const chain = "69WiPg3DAQiwdxfncX6wYQ2siKwAe6L9BZthQea3JNMD";
+export const graphql = "https://graphql.testnet.sui.io/graphql";
+export const api = "https://world-api-stillness.live.pub.evefrontier.com";
+export const core = world.packages.core.originalId;
+const entityKey = bcs.struct("EntityKey", {
+  id: bcs.u64(),
+  tenant: bcs.string(),
+});
+const killKey = bcs.struct("KillmailKey", {
+  tenant: bcs.string(),
+  killmail_id: bcs.u64(),
+});
+const killOrigin = world.packages.killmail.originalId;
+export function decimal(value: unknown): string {
+  if (
+    (typeof value !== "string" &&
+      !(typeof value === "number" && Number.isSafeInteger(value))) ||
+    !/^(0|[1-9]\d{0,19})$/.test(String(value)) ||
+    BigInt(String(value)) >= 2n ** 64n
+  )
+    throw Error("Invalid world record");
+  return String(value);
+}
+export function entityAddress(id: string) {
+  if (decimal(id) === "0") throw Error("Invalid entity ID");
+  return deriveObjectID(
+    world.sharedObjects.objectRegistry.id,
+    `${core}::entity_key::EntityKey`,
+    entityKey.serialize({ id, tenant: "stillness" }).toBytes(),
+  );
+}
+async function read(
+  query: string,
+  variables: Record<string, unknown>,
+  signal: AbortSignal,
+) {
+  const response = await fetch(graphql, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ query, variables }),
+    cache: "no-store",
+    signal,
+  });
+  if (!response.ok) throw Error("World unavailable");
+  const { data, errors } = await response.json();
+  if (
+    errors?.length ||
+    data?.chainIdentifier !== chain ||
+    !Number.isSafeInteger(data.checkpoint?.sequenceNumber) ||
+    data.checkpoint.sequenceNumber < 417847467
+  )
+    throw Error("World unavailable");
+  return data;
+}
+const move =
+  "address asMoveObject{owner{__typename} contents{type{repr} json}}";
+export async function inspectEntity(input: string, signal: AbortSignal) {
+  const address = /^0x[0-9a-f]{64}$/i.test(input)
+    ? input.toLowerCase()
+    : entityAddress(input);
+  const data = await read(
+    `query($id:SuiAddress!){chainIdentifier checkpoint{sequenceNumber query{object(address:$id){${move} asMoveObject{dynamicFields(first:50){pageInfo{hasNextPage} nodes{name{type{repr} json} value{... on MoveValue{type{repr} json}}}}}}}}}`,
+    { id: address },
+    signal,
+  );
+  const obj = data.checkpoint.query?.object;
+  if (obj === null) return null;
+  const content = obj?.asMoveObject?.contents,
+    fields = content?.json;
+  if (
+    obj?.address !== address ||
+    content?.type.repr !== `${core}::entity::Entity` ||
+    obj.asMoveObject.owner.__typename !== "Shared" ||
+    fields?.id !== address ||
+    decimal(fields.version) !== "1" ||
+    fields.key?.tenant !== "stillness" ||
+    entityAddress(decimal(fields.key.id)) !== address
+  )
+    throw Error("Not a verified Stillness entity");
+  const members = fields.component_ids?.contents;
+  if (!Array.isArray(members)) throw Error("Incomplete components");
+  const ids: string[] = members.map(decimal),
+    dynamic = obj.asMoveObject.dynamicFields;
+  if (
+    new Set(ids).size !== ids.length ||
+    dynamic?.pageInfo?.hasNextPage !== false ||
+    !Array.isArray(dynamic.nodes)
+  )
+    throw Error("Incomplete components");
+  const entries = new Map<string, string>();
+  const origins = new Set(
+    Object.values(world.packages).map((pkg) => pkg.originalId),
+  );
+  let policy:
+    | { status: string; open: boolean; rules: number; manifest: string | null }
+    | undefined;
+  for (const row of dynamic.nodes) {
+    const key = row?.name?.type?.repr,
+      type = row?.value?.type?.repr,
+      value = row?.value?.json;
+    if (key === `${core}::entity::PolicyKey`) {
+      const status = value?.status?.["@variant"];
+      if (
+        policy ||
+        type !== `${core}::policy::Policy` ||
+        decimal(value?.version) !== "1" ||
+        !["Owned", "Released", "Abandoned"].includes(status) ||
+        typeof value.open !== "boolean" ||
+        !Array.isArray(value.rules?.contents) ||
+        !(value.manifest === null || /^0x[\da-f]{64}$/.test(value.manifest))
+      )
+        throw Error("Incomplete policy");
+      policy = {
+        status,
+        open: value.open,
+        rules: value.rules.contents.length,
+        manifest: value.manifest,
+      };
+    } else if (key === `${core}::entity::ComponentKey`) {
+      const id = decimal(row.name.json?.pos0),
+        prefix = `${core}::component::Component<`;
+      if (
+        entries.has(id) ||
+        !ids.includes(id) ||
+        typeof type !== "string" ||
+        !type.startsWith(prefix) ||
+        !type.endsWith(">") ||
+        decimal(value?.version) !== "1"
+      )
+        throw Error("Incomplete component");
+      const tag = type.slice(prefix.length, -1).split("::");
+      entries.set(
+        id,
+        tag.length === 3 && origins.has(tag[0])
+          ? tag[2]
+          : "Extension component",
+      );
+    }
+  }
+  if (!policy || entries.size !== ids.length) throw Error("Incomplete entity");
+  return {
+    address,
+    id: decimal(fields.key.id),
+    components: ids.map((id) => ({ id, kind: entries.get(id)! })),
+    policy,
+    checkpoint: data.checkpoint.sequenceNumber as number,
+  };
+}
+export async function inspectSampleAssembly(signal: AbortSignal) {
+  const type = `${core}::entity::Entity`;
+  const data = await read(
+    `query($type:String!){chainIdentifier checkpoint{sequenceNumber query{objects(first:25,filter:{type:$type}){nodes{${move}}}}}}`,
+    { type }, signal,
+  );
+  const nodes = data.checkpoint.query?.objects?.nodes;
+  if (!Array.isArray(nodes)) throw Error("Incomplete entity sample");
+  const candidates = nodes.filter((node) => {
+    const object = node?.asMoveObject, fields = object?.contents?.json;
+    return object?.contents?.type?.repr === type && object.owner?.__typename === "Shared" &&
+      fields?.key?.tenant === "stillness" && fields.id === node.address &&
+      Array.isArray(fields.component_ids?.contents) && fields.component_ids.contents.length > 2;
+  });
+  for (const node of candidates.slice(0, 5)) {
+    const entity = await inspectEntity(node.address, signal);
+    if (entity?.components.some(component => component.kind === "PowerGrid")) return entity;
+  }
+  return null;
+}
+export async function readIntel(signal: AbortSignal) {
+  const tag = `${killOrigin}::record::Killmail`;
+  const data = await read(
+    `query($type:String!){chainIdentifier checkpoint{sequenceNumber query{objects(first:25,filter:{type:$type}){nodes{${move}} pageInfo{hasNextPage}}}}}`,
+    { type: tag },
+    signal,
+  );
+  const objects = data.checkpoint.query?.objects;
+  if (
+    !Array.isArray(objects?.nodes) ||
+    typeof objects.pageInfo?.hasNextPage !== "boolean"
+  )
+    throw Error("Incomplete intel");
+  const rows: { id: string; system: string; address: string }[] = [];
+  for (const obj of objects.nodes) {
+    const content = obj?.asMoveObject?.contents,
+      fields = content?.json;
+    if (
+      content?.type.repr !== tag ||
+      obj.asMoveObject.owner.__typename !== "Shared" ||
+      fields?.id !== obj.address ||
+      decimal(fields.version) !== "1"
+    )
+      throw Error("Invalid killmail");
+    if (fields.key?.tenant !== "stillness") continue;
+    const id = decimal(fields.key.killmail_id),
+      system = decimal(fields.solar_system_id?.id);
+    if (
+      id === "0" ||
+      system === "0" ||
+      fields.solar_system_id.tenant !== "stillness" ||
+      obj.address !==
+        deriveObjectID(
+          world.sharedObjects.killmailRegistry.id,
+          `${killOrigin}::registry::KillmailKey`,
+          killKey.serialize({ tenant: "stillness", killmail_id: id }).toBytes(),
+        )
+    )
+      throw Error("Invalid killmail identity");
+    rows.push({ id, system, address: obj.address });
+  }
+  return { rows, checkpoint: data.checkpoint.sequenceNumber as number };
+}
+export type CatalogKind = "types" | "ships" | "tribes";
+export async function projectPower(address: string, signal: AbortSignal) {
+  if (!/^0x[\da-f]{64}$/.test(address)) throw Error("Invalid entity address");
+  const call = (pkg: string, mod: string, fn: string, inputs: number[]) => ({
+    moveCall: {
+      package: pkg,
+      module: mod,
+      function: fn,
+      arguments: inputs.map((input) => ({ kind: "INPUT", input })),
+    },
+  });
+  const tx = {
+    version: 1,
+    sender: "0x0",
+    kind: {
+      programmableTransaction: {
+        inputs: [{ objectId: address }, { objectId: "0x6" }],
+        commands: [
+          call("0x2", "clock", "timestamp_ms", [1]),
+          call(
+            world.packages.power.publishedAt,
+            "power_grid",
+            "projected_snapshot",
+            [0, 1],
+          ),
+        ],
+      },
+    },
+  };
+  const data = await read(
+    "query($tx:JSON!){chainIdentifier checkpoint{sequenceNumber} simulateTransaction(transaction:$tx,checksEnabled:false,doGasSelection:false){effects{status} outputs{returnValues{value{type{repr} json}}}}}",
+    { tx },
+    signal,
+  );
+  const result = data.simulateTransaction,
+    clock = result?.outputs?.[0]?.returnValues?.[0]?.value,
+    grid = result?.outputs?.[1]?.returnValues?.[0]?.value;
+  if (
+    result?.effects?.status !== "SUCCESS" ||
+    result.outputs?.length !== 2 ||
+    clock?.type?.repr !== "u64" ||
+    grid?.type?.repr !==
+      `${world.packages.power.originalId}::power_grid::GridSnapshot`
+  )
+    throw Error("Power unavailable");
+  return parseProjectedPower(grid.json, decimal(clock.json));
+}
+export async function readRiders(signal: AbortSignal) {
+  const type = `${world.packages.character.originalId}::identity::CharacterCreated`;
+  const data = await read(
+    "query($type:String!){chainIdentifier checkpoint{sequenceNumber query{events(last:25,filter:{type:$type}){nodes{contents{type{repr} json} transaction{effects{checkpoint{sequenceNumber}}}}}}}}",
+    { type },
+    signal,
+  );
+  const nodes = data.checkpoint.query?.events?.nodes;
+  if (!Array.isArray(nodes)) throw Error("Characters unavailable");
+  const rows: { id: string; address: string; checkpoint: number }[] = [];
+  for (const event of nodes) {
+    const fields = event?.contents?.json,
+      checkpoint = event?.transaction?.effects?.checkpoint?.sequenceNumber;
+    if (
+      event?.contents?.type?.repr !== type ||
+      !Number.isSafeInteger(checkpoint) ||
+      checkpoint < 417847467 ||
+      checkpoint > data.checkpoint.sequenceNumber
+    )
+      throw Error("Invalid character event");
+    if (fields?.key?.tenant !== "stillness") continue;
+    const id = decimal(fields.key.id);
+    if (entityAddress(id) !== fields.character_id)
+      throw Error("Invalid character identity");
+    rows.push({ id, address: fields.character_id, checkpoint });
+  }
+  return rows.reverse();
+}
+export async function readCatalog(kind: CatalogKind, signal: AbortSignal) {
+  const result = await fetch(`${api}/v2/${kind}?limit=1000`, {
+    signal,
+    cache: "no-store",
+  });
+  if (!result.ok) throw Error("Catalog unavailable");
+  const { data, metadata } = await result.json();
+  if (
+    !Array.isArray(data) ||
+    metadata?.offset !== 0 ||
+    data.length !== metadata.total ||
+    data.some(
+      (row) => !Number.isSafeInteger(row?.id) || typeof row.name !== "string",
+    )
+  )
+    throw Error("Incomplete catalog");
+  const names = new Map<number, Set<string>>();
+  for (const row of data)
+    names.set(row.id, (names.get(row.id) ?? new Set()).add(row.name));
+  return [...names].map(([id, values]) => ({
+    id,
+    name:
+      values.size === 1
+        ? [...values][0]
+        : `Conflicting names: ${[...values].join(" / ")}`,
+  }));
+}
