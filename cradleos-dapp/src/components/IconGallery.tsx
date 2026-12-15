@@ -10,21 +10,20 @@ export function IconGallery() {
   const matches = useMemo(() => {
     if (!data) return [];
     const rows = group === "items" ? Object.entries(data.types).map(([key, x]) => ({ key, name: x.name, asset: x.asset, source: x.source,
-      detail: `Type ${key} · ${x.apiPublished ? "API-published" : "Recipe-linked client definition"}${x.asset ? "" : " · " + x.reason}` })) :
+      detail: `Type ${key}${x.asset ? "" : " · " + x.reason}` })) :
       Object.entries(group === "ui" ? data.ui : data.library).map(([key, x]) => ({ key, name: key, asset: x.asset, source: x.source, detail: "Source artwork" }));
     const q = query.trim().toLowerCase();
     return rows.filter(x => !q || `${x.key} ${x.name} ${x.source ?? ""}`.toLowerCase().includes(q));
   }, [data, group, query]);
   if (!data) return <section className="icon-gallery"><p role="status">{error ? `Icon pack unavailable: ${error}` : "Loading icons…"}</p>{error && <button onClick={retry}>Retry icon pack</button>}</section>;
-  return <section className="icon-gallery" aria-label="Historical icon pack">
-    <h3>Historical icon pack</h3>
-    <p>{data.counts.resolved} of {data.counts.types} item references · {data.counts.ui} UI symbols · {data.counts.library} Frontier source-art entries · {data.counts.assets} unique PNGs.</p>
-    <p>Historical · Stillness · Build {data.build}</p>
-    <p><a href={`${GAME_ICON_BASE}/cradleos-icons-cycle7-3573151.zip`} download>Download icon pack</a> · <a href={`${GAME_ICON_BASE}/manifest.json`} target="_blank" rel="noreferrer">ID index</a> · <a href={`${GAME_ICON_BASE}/provenance.json`} target="_blank" rel="noreferrer">Source hashes</a> · <a href={`${GAME_ICON_BASE}/NOTICE.txt`} target="_blank" rel="noreferrer">Artwork attribution</a></p>
-    <p> <a href="https://cradleos.io/api/icons?name=D1%20Fuel" target="_blank" rel="noreferrer">Name-search API</a> · <a href="https://cradleos.io/data/icon-api.md" target="_blank" rel="noreferrer">API documentation</a> · <a href="https://cradleos.io/data/icon-api-v1.json" target="_blank" rel="noreferrer">OpenAPI schema</a></p>
+  return <section className="icon-gallery" aria-label="Icon pack">
+    <h3>Icon pack</h3>
+    <p>{data.counts.resolved} of {data.counts.types} current items have a client icon · {data.counts.assets} unique PNGs.</p>
+    <p>Stillness · Cycle {data.cycle} · Build {data.build}</p>
+    <p><a href={`${GAME_ICON_BASE}/manifest.json`} target="_blank" rel="noreferrer">ID index</a> · <a href={`${GAME_ICON_BASE}/provenance.json`} target="_blank" rel="noreferrer">Source hashes</a> · <a href={`${GAME_ICON_BASE}/NOTICE.txt`} target="_blank" rel="noreferrer">Artwork attribution</a></p>
     <div className="icon-gallery-controls">
       <input aria-label="Search icons" placeholder="Item name, type ID, or resource name…" value={query} onChange={e => { setQuery(e.target.value); setLimit(48); }} />
-      <select aria-label="Icon collection" value={group} onChange={e => { setGroup(e.target.value); setLimit(48); }}><option value="items">Items &amp; ships</option><option value="ui">UI symbols</option><option value="library">Frontier source art</option></select>
+      {data.counts.ui + data.counts.library > 0 && <select aria-label="Icon collection" value={group} onChange={e => { setGroup(e.target.value); setLimit(48); }}><option value="items">Items &amp; ships</option><option value="ui">UI symbols</option><option value="library">Frontier source art</option></select>}
     </div>
     <p>{matches.length} matching entries · showing {Math.min(limit, matches.length)}</p>
     <div className="icon-gallery-grid">{matches.slice(0, limit).map(row => <article className="icon-gallery-card" key={group + row.key}>

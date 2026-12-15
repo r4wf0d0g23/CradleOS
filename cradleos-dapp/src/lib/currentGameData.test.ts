@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { CURRENT_WORLD } from "./cycle";
 import {
+  CURRENT_DATA_WORLD,
   filterSchemas,
   filterItems,
   rangeLabel,
@@ -14,7 +14,7 @@ const read = <K extends keyof DataFiles>(name: K) =>
   JSON.parse(
     readFileSync(
       new URL(
-        `../../public/data/game-data-cycle7-3693609/${name}.json`,
+        `../../public/data/game-data-cycle8-3847335/${name}.json`,
         import.meta.url,
       ),
       "utf8",
@@ -24,14 +24,10 @@ const catalog = read("catalog"),
   chemistry = read("chemistry");
 describe("current native reference snapshot", () => {
   it("prioritizes exact item names and treats numeric queries as IDs", () => {
-    const all = read("catalog-all");
+    const all = read("catalog");
     expect(filterItems(all.items, "RASP")[0].id).toBe(98323);
-    expect(filterItems(all.items, "0").map((x) => x.id)).toEqual([0]);
-    expect(
-      filterItems(all.items, "EREV")
-        .slice(0, 2)
-        .map((x) => x.id),
-    ).toEqual([98269, 98460]);
+    expect(filterItems(all.items, "98323").map((x) => x.id)).toEqual([98323]);
+    expect(filterItems(all.items, "Assembler")[0].id).toBe(98511);
   });
 
   it("keeps raw unit semantics instead of asserting display conversions", () => {
@@ -61,50 +57,131 @@ describe("current native reference snapshot", () => {
   for (const file of [
     "meta",
     "catalog",
-    "catalog-all",
     "chemistry",
     "attributes",
-    "strings",
     "events",
     "changes",
   ] as const)
     it(`validates actual ${file} payload`, () => {
-      expect(validateCurrentData(file, read(file)).build).toBe("3693609");
+      expect(validateCurrentData(file, read(file)).build).toBe("3847335");
     });
   it("validates trait-only and fractional schema references", () => {
     validateChemistryLinks(chemistry, catalog);
-    const lens = chemistry.schemas.find((r) => r.id === 112)!;
-    expect(lens.duration).toBe(45);
-    expect(lens.inputs.find((x) => x.index === 2)).toEqual({
-      index: 2,
-      typeID: null,
-      quantity: 17.94,
-      traits: [58],
+    const foam = chemistry.schemas.find((r) => r.id === 173)!;
+    expect(foam.duration).toBe(1);
+    expect(foam.inputs).toEqual([
+      { index: 0, typeID: null, quantity: null, volume: 0.2, traits: [208] },
+    ]);
+    expect(foam.outputs[0]).toEqual({
+      index: 0,
+      typeID: 89089,
+      quantity: 8,
+      yieldRule: null,
     });
-    expect(lens.inputs[0].traits).toEqual([95, 97, 177, 178, 179]);
-    expect(lens.outputs[0].typeID).toBe(95639);
   });
-  it("preserves recycled lens Cinderwrack and emergency facility", () => {
-    const r = chemistry.schemas.find((r) => r.id === 111)!;
-    expect(r.inputs.some((x) => x.typeID === 95345)).toBe(true);
-    expect(r.facilities.some((x) => x.typeID === 95302)).toBe(true);
+  it("preserves schema entitlements and facility limits", () => {
+    const r = chemistry.schemas.find((r) => r.id === 293)!;
+    expect(r.entitlement).toBe("sigil_projector_skull");
+    expect(r.facilities).toEqual([{ typeID: 98511, maxMultiplier: 1 }]);
+    expect(chemistry.schemas.find((r) => r.id === 173)!.entitlement).toBeNull();
   });
-  it("keeps duplicate names distinct and API-only types honest", () => {
-    for (const id of [98269, 98324, 98460, 98461])
-      expect(catalog.items.some((x) => x.id === id)).toBe(true);
-    for (const id of [84556, 93228]) {
-      const x = catalog.items.find((x) => x.id === id)!;
-      expect(x.clientRecord).toBe(false);
-      expect(x.mass).toBeNull();
-      expect(x.api).not.toBeNull();
+  it("requires exactly one input amount: quantity or volume", () => {
+    for (const change of [
+      { quantity: null, volume: null },
+      { quantity: 1, volume: 0.2 },
+      { quantity: null, volume: 0 },
+      { quantity: null, volume: Infinity },
+    ]) {
+      const d = structuredClone(chemistry);
+      Object.assign(d.schemas.find((r) => r.id === 173)!.inputs[0], change);
+      expect(() => validateCurrentData("chemistry", d)).toThrow();
     }
   });
-  it("retains native ID zero and only explicit quantity units", () => {
-    expect(read("catalog-all").items.some((x) => x.id === 0)).toBe(true);
+  it("keeps duplicate names distinct and only types the client publishes", () => {
+    for (const id of [98323, 99396])
+      expect(catalog.items.some((x) => x.id === id)).toBe(true);
+    // Smart Turret, D1 Fuel and Field Cairn remain in the World API; Reiver and USV were Cycle 7 ships.
+    // Refinery, Heavy Storage and EREV build sites and Feral Data are still flagged published but nothing uses them.
+    // Water Ice, Printed Circuits, Coilgun Ammo 1 (S), Kerogen Tar and the Quarrier NPC have material or type rows
+    // but no current schema accepts them and no current module fires them.
+    for (const id of [
+      84556, 88335, 93228, 87848, 81609, 91703, 91715, 98460, 72244, 78423,
+      84180, 82133, 88234, 99393,
+    ])
+      expect(catalog.items.some((x) => x.id === id)).toBe(false);
+    expect(
+      catalog.items.every((x) => x.published === 1 && x.clientRecord),
+    ).toBe(true);
+    for (const change of [
+      { published: 0 },
+      { published: null },
+      { clientRecord: false },
+    ]) {
+      const d = structuredClone(catalog);
+      Object.assign(d.items[0], change);
+      expect(() => validateCurrentData("catalog", d)).toThrow();
+    }
+  });
+  it("resolves every trait input to a current material and drops rules for retired schemas", () => {
+    const fits = (typeId: string, traitId: number) => {
+      const limits = chemistry.traits[traitId].properties;
+      const ranges = new Map(
+        chemistry.neotypes[typeId].properties.map((p) => [p.propertyID, p]),
+      );
+      return (
+        limits.length > 0 &&
+        limits.every((limit) => {
+          const have = ranges.get(limit.propertyID);
+          return (
+            have !== undefined &&
+            (limit.minValue === undefined ||
+              (have.maxValue ?? have.minValue!) >= limit.minValue) &&
+            (limit.maxValue === undefined || have.minValue! <= limit.maxValue)
+          );
+        })
+      );
+    };
+    const inputs = chemistry.schemas.flatMap((r) =>
+      r.inputs.filter((x) => x.typeID === null),
+    );
+    expect(inputs.length).toBeGreaterThan(100);
+    let byProperties = 0;
+    for (const input of inputs)
+      if (
+        Object.keys(chemistry.neotypes).some((id) =>
+          input.traits.every((trait) => fits(id, trait)),
+        )
+      )
+        byProperties++;
+    // The rest are filled by explicitly tagged materials, which the exporter checks before writing.
+    expect(byProperties).toBeGreaterThan(inputs.length / 2);
+    const rules = JSON.parse(
+      readFileSync(
+        "public/data/game-data-cycle8-3847335/chemistry-rules.json",
+        "utf8",
+      ),
+    ).tables as Record<string, Record<string, unknown>>;
+    const ids = new Set(chemistry.schemas.map((r) => String(r.id)));
+    for (const name of ["recipeoutputtransform", "recipederivationwiring"])
+      expect(Object.keys(rules[name]).every((id) => ids.has(id))).toBe(true);
+  });
+  it("lists only schemas a published facility can run", () => {
+    const ids = new Set(catalog.items.map((x) => x.id));
+    expect(chemistry.schemas).toHaveLength(195);
+    for (const r of chemistry.schemas) {
+      expect(r.facilities.length).toBeGreaterThan(0);
+      for (const x of [...r.inputs, ...r.outputs, ...r.facilities])
+        if (x.typeID !== null) expect(ids.has(x.typeID)).toBe(true);
+    }
+    // No facility lists these in build 3847335: recycled lens and the dogma test module.
+    for (const id of [111, 11])
+      expect(chemistry.schemas.some((r) => r.id === id)).toBe(false);
+  });
+  it("keeps only explicit quantity units", () => {
     expect(catalog.items.find((x) => x.id === 96713)?.quantityKind).toBe(
       "continuous",
     );
-    expect(catalog.items.find((x) => x.id === 98269)?.quantityKind).toBeNull();
+    expect(catalog.items.find((x) => x.id === 98323)?.quantityKind).toBeNull();
   });
   it("preserves absent bounds and real zero", () => {
     expect(rangeLabel({ propertyID: 1 })).toBe("Required");
@@ -114,15 +191,15 @@ describe("current native reference snapshot", () => {
   });
   it("searches by schema, item, trait and exact ID", () => {
     const items = new Map(catalog.items.map((x) => [x.id, x]));
-    expect(filterSchemas(chemistry, items, "112").map((x) => x.id)).toEqual([
-      112,
+    expect(filterSchemas(chemistry, items, "173").map((x) => x.id)).toEqual([
+      173,
     ]);
     expect(
-      filterSchemas(chemistry, items, "95639").some((x) => x.id === 112),
+      filterSchemas(chemistry, items, "89089").some((x) => x.id === 173),
     ).toBe(true);
     expect(
-      filterSchemas(chemistry, items, chemistry.traits[58].name).some(
-        (x) => x.id === 112,
+      filterSchemas(chemistry, items, chemistry.traits[208].name).some(
+        (x) => x.id === 173,
       ),
     ).toBe(true);
   });
@@ -139,13 +216,12 @@ describe("current native reference snapshot", () => {
         "catalog",
         "chemistry",
         "attributes",
-        "strings",
         "events",
         "changes",
       ] as const) {
         const value = read(file);
         Object.assign(value, {
-          [field]: field === "world" ? CURRENT_WORLD + "bad" : "wrong",
+          [field]: field === "world" ? CURRENT_DATA_WORLD + "bad" : "wrong",
         });
         expect(() => validateCurrentData(file, value)).toThrow();
       }
@@ -155,7 +231,7 @@ describe("current native reference snapshot", () => {
     d.schemas[0].inputs[0].traits.push(999999);
     expect(() => validateCurrentData("chemistry", d)).toThrow();
     const missing = structuredClone(catalog);
-    missing.items = missing.items.filter((x) => x.id !== 95639);
+    missing.items = missing.items.filter((x) => x.id !== 89089);
     expect(() => validateChemistryLinks(chemistry, missing)).toThrow();
   });
   it("rejects duplicate slots, nonfinite and zero quantities", () => {
@@ -179,10 +255,9 @@ describe("current native reference snapshot", () => {
     const noUnit = Object.values(chemistry.properties).filter(
       (p) => p.unitID === undefined,
     );
-    expect(noUnit).toHaveLength(99);
-    expect(
-      chemistry.neotypes[96052].properties.find((p) => p.propertyID === 3)
-        ?.maxValue,
-    ).toBeUndefined();
+    expect(noUnit).toHaveLength(124);
+    expect(chemistry.neotypes[96052]).toBeUndefined();
+    const ids = new Set(catalog.items.map((x) => String(x.id)));
+    expect(Object.keys(chemistry.neotypes).every((id) => ids.has(id))).toBe(true);
   });
 });

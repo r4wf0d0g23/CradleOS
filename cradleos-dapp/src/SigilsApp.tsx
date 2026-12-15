@@ -2,20 +2,20 @@ import {
   lazy,
   Suspense,
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
 import {
-  api,
   inspectEntity,
   inspectSampleAssembly,
   projectPower,
-  readCatalog,
   readIntel,
   readRiders,
+  readTribes,
   upstream,
   world,
-  type CatalogKind,
+  type Rider,
 } from "./lib/sigils/current";
 import { fixed } from "./lib/worldV1/deployment";
 import { isMuted, playPowerOn, toggleMuted } from "./lib/sound";
@@ -24,6 +24,11 @@ import "./styles/sigils.css";
 const Arcade = lazy(() =>
   import("./components/ArcadePanel").then((mod) => ({
     default: mod.ArcadePanel,
+  })),
+);
+const GameData = lazy(() =>
+  import("./components/GameDataPanel").then((mod) => ({
+    default: mod.GameDataPanel,
   })),
 );
 const pages = {
@@ -207,23 +212,131 @@ function Power({ address }: { address: string }) {
   );
 }
 function Riders() {
-  const result = useRead(readRiders);
+  const [pages, setPages] = useState<Rider[][]>([]),
+    [older, setOlder] = useState<string | null>(null),
+    [removed, setRemoved] = useState(0),
+    [status, setStatus] = useState<"loading" | "ready" | "failed">("loading"),
+    [tribes, setTribes] = useState<Map<string, string[]>>(new Map()),
+    [search, setSearch] = useState("");
+  const mounted = useRef(true);
+  const load = (before: string | null) => {
+    setStatus("loading");
+    readRiders(AbortSignal.timeout(20000), before).then(
+      (page) => {
+        if (!mounted.current) return;
+        setPages((rows) => [...rows, page.riders]);
+        setRemoved((count) => count + page.removed);
+        setOlder(page.older);
+        setStatus("ready");
+      },
+      () => {
+        if (mounted.current) setStatus("failed");
+      },
+    );
+  };
+  useEffect(() => {
+    mounted.current = true;
+    setPages([]);
+    setRemoved(0);
+    load(null);
+    readTribes(AbortSignal.timeout(20000)).then(
+      (names) => {
+        if (mounted.current) setTribes(names);
+      },
+      () => {},
+    );
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const seen = new Set<string>(),
+    riders = pages
+      .flat()
+      .filter((row) => !seen.has(row.address) && seen.add(row.address)),
+    query = search.trim().toLowerCase(),
+    // A tribe is shown by name only when the API gives exactly one name for its ID.
+    tribe = (id: string) =>
+      tribes.get(id)?.length === 1 ? tribes.get(id)![0] : `Tribe ${id}`,
+    aliases = (id: string) =>
+      (tribes.get(id)?.length ?? 0) > 1 ? tribes.get(id)!.join(" / ") : "",
+    rows = riders.filter(
+      (row) =>
+        !query ||
+        `${row.name} ${row.id} ${tribe(row.tribeId)} ${aliases(row.tribeId)} ${row.tribeId} ${row.wallet}`
+          .toLowerCase()
+          .includes(query),
+    );
   return (
     <>
       <h2>Riders</h2>
-      <p>Recent character creation records · Stillness</p>
-      {"message" in result ? (
-        <p role="status">{result.message}</p>
-      ) : result.data.length ? (
-        <ul>
-          {result.data.map((row) => (
-            <li key={row.address}>
-              {row.id} · Checkpoint {row.checkpoint}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p>No verified records in this sample</p>
+      <p>Stillness characters · Newest first</p>
+      <label>
+        Find{" "}
+        <input
+          type="search"
+          placeholder="Name, tribe, rider ID or wallet"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+      </label>
+      {riders.length > 0 && (
+        <>
+          <p>
+            {rows.length} of {riders.length} loaded riders
+            {removed > 0 && ` · ${removed} deleted ${removed === 1 ? "character" : "characters"} omitted`}
+          </p>
+          <div className="sigils-table">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Rider</th>
+                  <th scope="col">Tribe</th>
+                  <th scope="col">Rider ID</th>
+                  <th scope="col">Created</th>
+                  <th scope="col">Wallet</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.address}>
+                    <th scope="row">{row.name || "Unnamed rider"}</th>
+                    <td>
+                      {tribe(row.tribeId)}
+                      {aliases(row.tribeId) && (
+                        <small> · API names: {aliases(row.tribeId)}</small>
+                      )}
+                    </td>
+                    <td>{row.id}</td>
+                    <td>
+                      <time dateTime={row.created}>
+                        {new Date(row.created).toLocaleString()}
+                      </time>
+                    </td>
+                    <td>
+                      <code title={row.wallet}>
+                        {row.wallet.slice(0, 8)}…{row.wallet.slice(-6)}
+                      </code>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <small>Rider details: Sui testnet · Tribe names: World API</small>
+          </p>
+        </>
+      )}
+      {status === "loading" && <p role="status">Loading…</p>}
+      {status === "failed" && (
+        <p role="status">
+          Riders unavailable{" "}
+          <button onClick={() => load(pages.length ? older : null)}>Retry</button>
+        </p>
+      )}
+      {status === "ready" && !riders.length && <p>No riders found</p>}
+      {status === "ready" && older && (
+        <button onClick={() => load(older)}>Show older riders</button>
       )}
     </>
   );
@@ -298,60 +411,6 @@ function Intel({ map }: { map: boolean }) {
     </>
   );
 }
-function CatalogRows({ kind }: { kind: CatalogKind }) {
-  const result = useRead((signal) => readCatalog(kind, signal));
-  const [search, setSearch] = useState("");
-  if ("message" in result) return <p role="status">{result.message}</p>;
-  const rows = result.data.filter((row) =>
-    `${row.id} ${row.name}`.toLowerCase().includes(search.toLowerCase()),
-  );
-  return (
-    <>
-      <p>
-        {result.data.length} {kind} ·{" "}
-        <a href={`${api}/v2/${kind}`}>Stillness API</a>
-      </p>
-      <label>
-        Find{" "}
-        <input
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-      </label>
-      <ul>
-        {rows.slice(0, 50).map((row) => (
-          <li key={row.id}>
-            {row.name} · {row.id}
-          </li>
-        ))}
-      </ul>
-      <p>
-        {Math.min(50, rows.length)} of {rows.length} matches
-      </p>
-    </>
-  );
-}
-function Catalog() {
-  const [kind, setKind] = useState<CatalogKind>("types");
-  return (
-    <>
-      <h2>Game Data</h2>
-      <p>Stillness · World API</p>
-      <label>
-        Catalog{" "}
-        <select
-          value={kind}
-          onChange={(event) => setKind(event.target.value as CatalogKind)}
-        >
-          <option value="types">Item types</option>
-          <option value="ships">Ship types</option>
-          <option value="tribes">Tribes</option>
-        </select>
-      </label>
-      <CatalogRows key={kind} kind={kind} />
-    </>
-  );
-}
 export default function SigilsApp() {
   const page = useSyncExternalStore(subscribe, () =>
     resolvePage(location.pathname, location.hash),
@@ -410,7 +469,7 @@ export default function SigilsApp() {
           ) : page === "query" ? (
             <Riders />
           ) : page === "gamedata" ? (
-            <Catalog />
+            <GameData />
           ) : page === "intel" || page === "known-space" ? (
             <Intel map={page === "known-space"} />
           ) : page === "arcade" ? (

@@ -217,7 +217,6 @@ export async function readIntel(signal: AbortSignal) {
   }
   return { rows, checkpoint: data.checkpoint.sequenceNumber as number };
 }
-export type CatalogKind = "types" | "ships" | "tribes";
 export async function projectPower(address: string, signal: AbortSignal) {
   if (!/^0x[\da-f]{64}$/.test(address)) throw Error("Invalid entity address");
   const call = (pkg: string, mod: string, fn: string, inputs: number[]) => ({
@@ -264,40 +263,129 @@ export async function projectPower(address: string, signal: AbortSignal) {
     throw Error("Power unavailable");
   return parseProjectedPower(grid.json, decimal(clock.json));
 }
-export async function readRiders(signal: AbortSignal) {
-  const type = `${world.packages.character.originalId}::identity::CharacterCreated`;
+export type Rider = {
+  id: string;
+  address: string;
+  name: string;
+  tribeId: string;
+  wallet: string;
+  created: string;
+};
+/** One page of Stillness riders, newest first, with the name and tribe read from each character object. */
+export async function readRiders(
+  signal: AbortSignal,
+  before: string | null = null,
+) {
+  const character = world.packages.character.originalId;
+  const type = `${character}::identity::CharacterCreated`;
   const data = await read(
-    "query($type:String!){chainIdentifier checkpoint{sequenceNumber query{events(last:25,filter:{type:$type}){nodes{contents{type{repr} json} transaction{effects{checkpoint{sequenceNumber}}}}}}}}",
-    { type },
+    "query($type:String!,$before:String){chainIdentifier checkpoint{sequenceNumber query{events(last:25,before:$before,filter:{type:$type}){pageInfo{hasPreviousPage startCursor} nodes{timestamp contents{type{repr} json}}}}}}",
+    { type, before },
     signal,
   );
-  const nodes = data.checkpoint.query?.events?.nodes;
-  if (!Array.isArray(nodes)) throw Error("Characters unavailable");
-  const rows: { id: string; address: string; checkpoint: number }[] = [];
-  for (const event of nodes) {
-    const fields = event?.contents?.json,
-      checkpoint = event?.transaction?.effects?.checkpoint?.sequenceNumber;
+  const events = data.checkpoint.query?.events;
+  if (
+    !Array.isArray(events?.nodes) ||
+    typeof events.pageInfo?.hasPreviousPage !== "boolean" ||
+    (events.pageInfo.hasPreviousPage &&
+      typeof events.pageInfo.startCursor !== "string")
+  )
+    throw Error("Characters unavailable");
+  const created = new Map<string, { id: string; created: string }>();
+  for (const event of events.nodes) {
+    const fields = event?.contents?.json;
     if (
       event?.contents?.type?.repr !== type ||
-      !Number.isSafeInteger(checkpoint) ||
-      checkpoint < 417847467 ||
-      checkpoint > data.checkpoint.sequenceNumber
+      typeof event.timestamp !== "string" ||
+      Number.isNaN(Date.parse(event.timestamp))
     )
       throw Error("Invalid character event");
     if (fields?.key?.tenant !== "stillness") continue;
     const id = decimal(fields.key.id);
     if (entityAddress(id) !== fields.character_id)
       throw Error("Invalid character identity");
-    rows.push({ id, address: fields.character_id, checkpoint });
+    created.set(fields.character_id, { id, created: event.timestamp });
   }
-  return rows.reverse();
+  const riders: Rider[] = [];
+  let removed = 0;
+  if (created.size) {
+    const keys = [...created.keys()].map((address) => ({ address }));
+    const detail = await read(
+      "query($keys:[ObjectKey!]!){chainIdentifier checkpoint{sequenceNumber query{multiGetObjects(keys:$keys){address asMoveObject{owner{__typename} contents{type{repr} json} dynamicFields(first:20){pageInfo{hasNextPage} nodes{value{... on MoveValue{type{repr} json}}}}}}}}}",
+      { keys },
+      signal,
+    );
+    const objects = detail.checkpoint.query?.multiGetObjects;
+    if (!Array.isArray(objects) || objects.length !== keys.length)
+      throw Error("Characters unavailable");
+    const component = (tag: string) => `${core}::component::Component<${tag}>`;
+    const identityType = component(`${character}::identity::Identity`);
+    const metadataType = component(
+      `${world.packages.metadata.originalId}::metadata::Metadata`,
+    );
+    for (const [index, obj] of objects.entries()) {
+      // A character that was created and later deleted has an event but no current object.
+      if (obj === null) {
+        removed++;
+        continue;
+      }
+      const base = obj?.address === keys[index].address ? created.get(obj.address) : undefined,
+        move = obj?.asMoveObject,
+        fields = move?.contents?.json,
+        dynamic = move?.dynamicFields;
+      if (
+        !base ||
+        move.contents?.type?.repr !== `${core}::entity::Entity` ||
+        move.owner?.__typename !== "Shared" ||
+        fields?.id !== obj.address ||
+        fields.key?.tenant !== "stillness" ||
+        decimal(fields.key.id) !== base.id ||
+        dynamic?.pageInfo?.hasNextPage !== false ||
+        !Array.isArray(dynamic.nodes)
+      )
+        throw Error("Invalid character record");
+      const find = (tag: string) =>
+        dynamic.nodes.filter(
+          (node: { value?: { type?: { repr?: string } } }) =>
+            node?.value?.type?.repr === tag,
+        );
+      const identity = find(identityType),
+        metadata = find(metadataType);
+      const who = identity[0]?.value.json?.inner,
+        meta = metadata[0]?.value.json?.inner;
+      if (
+        identity.length !== 1 ||
+        metadata.length > 1 ||
+        typeof who?.owner !== "string" ||
+        !/^0x[\da-f]{64}$/.test(who.owner) ||
+        (metadata.length === 1 && typeof meta?.name !== "string")
+      )
+        throw Error("Invalid character record");
+      riders.push({
+        ...base,
+        address: obj.address,
+        name: meta?.name ?? "",
+        tribeId: decimal(who.tribe_id),
+        wallet: who.owner,
+      });
+    }
+  }
+  riders.sort((x, y) => Date.parse(y.created) - Date.parse(x.created));
+  return {
+    riders,
+    removed,
+    older: events.pageInfo.hasPreviousPage
+      ? (events.pageInfo.startCursor as string)
+      : null,
+  };
 }
-export async function readCatalog(kind: CatalogKind, signal: AbortSignal) {
-  const result = await fetch(`${api}/v2/${kind}?limit=1000`, {
+/** Tribe names as the World API lists them. One tribe ID can carry more than one name. */
+export async function readTribes(signal: AbortSignal) {
+  const result = await fetch(`${api}/v2/tribes?limit=1000`, {
     signal,
     cache: "no-store",
   });
-  if (!result.ok) throw Error("Catalog unavailable");
+  if (!result.ok) throw Error("Tribes unavailable");
   const { data, metadata } = await result.json();
   if (
     !Array.isArray(data) ||
@@ -307,15 +395,12 @@ export async function readCatalog(kind: CatalogKind, signal: AbortSignal) {
       (row) => !Number.isSafeInteger(row?.id) || typeof row.name !== "string",
     )
   )
-    throw Error("Incomplete catalog");
-  const names = new Map<number, Set<string>>();
-  for (const row of data)
-    names.set(row.id, (names.get(row.id) ?? new Set()).add(row.name));
-  return [...names].map(([id, values]) => ({
-    id,
-    name:
-      values.size === 1
-        ? [...values][0]
-        : `Conflicting names: ${[...values].join(" / ")}`,
-  }));
+    throw Error("Incomplete tribes");
+  const names = new Map<string, string[]>();
+  for (const row of data) {
+    const list = names.get(String(row.id)) ?? [];
+    if (!list.includes(row.name)) list.push(row.name);
+    names.set(String(row.id), list);
+  }
+  return names;
 }

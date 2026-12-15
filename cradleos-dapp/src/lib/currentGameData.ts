@@ -1,9 +1,11 @@
-import { CURRENT_WORLD } from "./cycle";
-export const CURRENT_DATA_BUILD = "3693609";
-export const CURRENT_DATA_BASE = `${import.meta.env.BASE_URL ?? "/"}data/game-data-cycle7-${CURRENT_DATA_BUILD}`;
+import world from "./sigils/world.json";
+export const CURRENT_DATA_WORLD = world.packages.core.originalId;
+const CURRENT_WORLD = CURRENT_DATA_WORLD;
+export const CURRENT_DATA_BUILD = "3847335";
+export const CURRENT_DATA_BASE = `${import.meta.env.BASE_URL ?? "/"}data/game-data-cycle8-${CURRENT_DATA_BUILD}`;
 export type Envelope = {
   schemaVersion: 2;
-  cycle: 7;
+  cycle: 8;
   server: "Stillness";
   world: string;
   build: string;
@@ -43,13 +45,20 @@ export type Schema = {
   name: string;
   kind: "manufacturing" | "reprocessing";
   duration: number;
+  entitlement: string | null;
   inputs: {
     index: number;
     typeID: number | null;
-    quantity: number;
+    quantity: number | null;
+    volume: number | null;
     traits: number[];
   }[];
-  outputs: { index: number; typeID: number; quantity: number }[];
+  outputs: {
+    index: number;
+    typeID: number;
+    quantity: number;
+    yieldRule: string | null;
+  }[];
   facilities: { typeID: number; maxMultiplier: number }[];
 };
 export type Catalog = Envelope & { items: CurrentItem[] };
@@ -87,13 +96,10 @@ export type CurrentMeta = Envelope & {
   latestPatch: string;
   counts: {
     items: number;
-    clientTypes: number;
-    referenceItems: number;
     apiItems: number;
     schemas: number;
     traits: number;
     properties: number;
-    strings: number;
     events: number;
   };
   files: Record<string, { bytes: number; sha256: string }>;
@@ -107,10 +113,8 @@ export type Changes = Envelope & {
 export type DataFiles = {
   meta: CurrentMeta;
   catalog: Catalog;
-  "catalog-all": Catalog;
   chemistry: Chemistry;
   attributes: Attributes;
-  strings: Envelope & { strings: Record<string, string> };
   events: Envelope & { events: Record<string, { eventTypeName: string }> };
   changes: Changes;
 };
@@ -146,12 +150,12 @@ export function validateCurrentData<K extends keyof DataFiles>(
   requireData(
     record(value) &&
       value.schemaVersion === 2 &&
-      value.cycle === 7 &&
+      value.cycle === 8 &&
       value.server === "Stillness" &&
       value.world === CURRENT_WORLD &&
       value.build === CURRENT_DATA_BUILD,
   );
-  if (file === "catalog" || file === "catalog-all") {
+  if (file === "catalog") {
     const d = value as Catalog;
     requireData(Array.isArray(d.items));
     const ids = new Set<number>();
@@ -165,7 +169,9 @@ export function validateCurrentData<K extends keyof DataFiles>(
           nullableText(x.category) &&
           nullableText(x.group) &&
           typeof x.reference === "boolean" &&
-          typeof x.clientRecord === "boolean" &&
+          // Only types the current client itself publishes may be shown.
+          x.clientRecord === true &&
+          x.published === 1 &&
           [null, "continuous", "discrete"].includes(x.quantityKind) &&
           (x.mass === null || finite(x.mass)) &&
           (x.volume === null || finite(x.volume)) &&
@@ -236,6 +242,7 @@ export function validateCurrentData<K extends keyof DataFiles>(
           ["manufacturing", "reprocessing"].includes(r.kind) &&
           finite(r.duration) &&
           r.duration >= 0 &&
+          (r.entitlement === null || typeof r.entitlement === "string") &&
           Array.isArray(r.inputs) &&
           r.inputs.length &&
           Array.isArray(r.outputs) &&
@@ -243,19 +250,25 @@ export function validateCurrentData<K extends keyof DataFiles>(
           Array.isArray(r.facilities),
       );
       ids.add(r.id);
+      const amount = (x: unknown) => finite(x) && (x as number) > 0;
       for (const side of [r.inputs, r.outputs]) {
         const indices = new Set<number>();
         for (const x of side) {
-          requireData(
-            x &&
-              id(x.index) &&
-              !indices.has(x.index) &&
-              finite(x.quantity) &&
-              x.quantity > 0,
-          );
+          requireData(x && id(x.index) && !indices.has(x.index));
           indices.add(x.index);
         }
       }
+      for (const x of r.inputs)
+        requireData(
+          x.quantity === null
+            ? amount(x.volume)
+            : x.volume === null && amount(x.quantity),
+        );
+      for (const x of r.outputs)
+        requireData(
+          amount(x.quantity) &&
+            (x.yieldRule === null || typeof x.yieldRule === "string"),
+        );
       for (const x of r.inputs)
         requireData(
           (x.typeID === null || id(x.typeID)) &&
@@ -298,22 +311,14 @@ export function validateCurrentData<K extends keyof DataFiles>(
     );
     for (const key of [
       "items",
-      "clientTypes",
-      "referenceItems",
       "apiItems",
       "schemas",
       "traits",
       "properties",
-      "strings",
       "events",
     ] as const)
       requireData(id(d.counts[key]));
-  } else if (file === "strings")
-    requireData(
-      record(value.strings) &&
-        Object.values(value.strings).every((v) => typeof v === "string"),
-    );
-  else if (file === "events")
+  } else if (file === "events")
     requireData(
       record(value.events) &&
         Object.values(value.events).every(

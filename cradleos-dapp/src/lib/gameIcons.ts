@@ -1,8 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { CURRENT_WORLD } from "./cycle";
-import { GAME_DATA_BUILD } from "./gameData";
+import { CURRENT_DATA_BUILD, CURRENT_DATA_WORLD } from "./currentGameData";
 
-export const GAME_ICON_BASE = `${import.meta.env.BASE_URL ?? "/"}data/icons-cycle7-${GAME_DATA_BUILD}`;
+export const GAME_ICON_BASE = `${import.meta.env.BASE_URL ?? "/"}data/icons-cycle8-${CURRENT_DATA_BUILD}`;
 export type IconReference = { asset: string; source: string };
 export type TypeIconReference = { name: string; apiPublished: boolean; asset: string | null; source: string | null; reason?: string; method?: string };
 export type GameIcons = {
@@ -16,8 +15,8 @@ export function iconAssetUrl(asset: string | null | undefined, base = GAME_ICON_
 }
 
 export function validateGameIcons(data: GameIcons): GameIcons {
-  if (!data || data.schemaVersion !== 1 || data.build !== GAME_DATA_BUILD || data.cycle !== 7 ||
-      data.world !== CURRENT_WORLD || data.server !== "Stillness" || data.name !== "Vestiges") {
+  if (!data || data.schemaVersion !== 1 || data.build !== CURRENT_DATA_BUILD || data.cycle !== 8 ||
+      data.world !== CURRENT_DATA_WORLD || data.server !== "Stillness" || data.name !== "Sigils") {
     throw new Error("Icon pack does not match the current Stillness cycle.");
   }
   const object = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);

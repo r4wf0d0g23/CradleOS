@@ -163,3 +163,6 @@
     padding: 10px;
   }
 }
+.game-data-current .gd-title { display: flex; align-items: center; gap: 10px; }
+.game-data-current .gd-lines strong { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.game-data-current .gd-lines li > .game-icon { vertical-align: middle; margin-right: 6px; }

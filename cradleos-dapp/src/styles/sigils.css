@@ -40,6 +40,12 @@
 .sigils-panel :is(input, select, button) { border: 1px solid var(--hud-border); border-radius: 0; color: var(--ccp-fg); background: #100c08; padding: 6px 10px; }
 .sigils-panel > button, .sigils-panel > label { margin: 8px 0; }
 .sigils-panel ul { padding-inline-start: 22px; }
+.sigils-table { overflow-x: auto; margin: 10px 0; border: 1px solid var(--hud-border); }
+.sigils-table table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sigils-table :is(th, td) { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--hud-border); white-space: nowrap; font-weight: 400; }
+.sigils-table thead th { color: var(--ccp-secondary); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; background: rgba(8,5,2,.88); }
+.sigils-table tbody th { color: var(--hud-accent-2); font-weight: 700; white-space: normal; min-width: 9rem; }
+.sigils-table tbody tr:last-child :is(th, td) { border-bottom: 0; }
 .sigils-footer { border-top: 1px solid var(--hud-border); margin-top: 16px; padding: 12px 0; }
 .sigils-footer a:last-child { margin-left: auto; }
 @media (max-width: 640px) {

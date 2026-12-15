@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 // VITE_BASE MUST be set explicitly for production builds:
 //   CradleOS (Stillness): VITE_BASE=/CradleOS/
@@ -22,6 +22,10 @@ export default defineConfig({
       const files = ["cradleos-logo.png", "ef-wordmark.svg", "sounds/power-on.mp3", "guide/guide.css", "bg/eve-frontier-bg.gif", "data/sigils-index-baseline.json",
         ...["frontier-drift", "rift-run", "voidhook", "signal-diver", "gatebreaker", "feral-circuit", "dockyard-panic", "wreck-runner", "salvage-swarm", "scrapline-defense"].map(name => `arcade/${name}.webp`)];
       for (const fileName of files) this.emitFile({ type: "asset", fileName, source: readFileSync(new URL(`./public/${fileName}`, import.meta.url)) });
+      // Build-tagged Cycle 8 reference data and its ID-joined icon index; no other data directory is published.
+      for (const dir of ["data/game-data-cycle8-3847335", "data/icons-cycle8-3847335"])
+        for (const entry of readdirSync(new URL(`./public/${dir}`, import.meta.url), { recursive: true }) as string[])
+          if (/\.(json|png|txt)$/.test(entry)) this.emitFile({ type: "asset", fileName: `${dir}/${entry}`, source: readFileSync(new URL(`./public/${dir}/${entry}`, import.meta.url)) });
     },
   }],
   base,

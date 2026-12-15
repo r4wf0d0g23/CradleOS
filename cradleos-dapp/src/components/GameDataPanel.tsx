@@ -15,6 +15,7 @@ import {
   type PropertyRange,
 } from "../lib/currentGameData";
 import { IconGallery } from "./IconGallery";
+import { ItemIcon } from "./GameIcon";
 import "./GameDataPanel.css";
 
 type Tab =
@@ -22,7 +23,6 @@ type Tab =
   | "schemas"
   | "traits"
   | "properties"
-  | "strings"
   | "events"
   | "changes"
   | "icons"
@@ -32,7 +32,6 @@ const tabs: [Tab, string][] = [
   ["schemas", "Schemas"],
   ["traits", "Traits"],
   ["properties", "Properties"],
-  ["strings", "Client text"],
   ["events", "Events"],
   ["changes", "Changes"],
   ["icons", "Icons"],
@@ -138,7 +137,7 @@ function ItemDetails({
       {item.description && <p className="gd-description">{item.description}</p>}
       {item.api && (
         <details>
-          <summary>API values · November 11</summary>
+          <summary>Official API values</summary>
           <dl className="gd-values">
             <div>
               <dt>Name</dt>
@@ -200,13 +199,9 @@ function ItemDetails({
 }
 function Items({
   catalog,
-  all,
-  setAll,
   chemistry,
 }: {
-  catalog: ReturnType<typeof useData<"catalog" | "catalog-all">>;
-  all: boolean;
-  setAll: (v: boolean) => void;
+  catalog: ReturnType<typeof useData<"catalog">>;
   chemistry: Chemistry | null;
 }) {
   const [wantAttributes, setWantAttributes] = useState(false);
@@ -240,18 +235,6 @@ function Items({
           }}
         />
         <select
-          aria-label="Catalog scope"
-          value={all ? "all" : "reference"}
-          onChange={(e) => {
-            setAll(e.target.value === "all");
-            setCategory("All");
-            setLimit(40);
-          }}
-        >
-          <option value="reference">Reference items</option>
-          <option value="all">All client types</option>
-        </select>
-        <select
           aria-label="Item category"
           value={category}
           onChange={(e) => {
@@ -270,15 +253,18 @@ function Items({
       ) : (
         <>
           <p className="gd-muted">
-            {rows.length.toLocaleString()} matches · Client catalog · Live
-            availability unverified
+            {rows.length.toLocaleString()} matches · In use in the Cycle 8 client ·
+            Live availability unverified
           </p>
           <div className="gd-grid">
             {rows.slice(0, limit).map((x) => (
               <article className="gd-card" key={x.id}>
-                <h3>{x.name}</h3>
+                <h3 className="gd-title">
+                  <ItemIcon typeId={x.id} size={48} />
+                  {x.name}
+                </h3>
                 <p className="gd-id">
-                  Type {x.id} · {x.clientRecord ? "Client" : "API only"}
+                  Type {x.id}
                 </p>
                 <p className="gd-muted">
                   {x.category || "Unknown"} · {x.group || "Unknown"}
@@ -372,6 +358,8 @@ function ChemistryView({
   const label = (id: number) => items.get(id)?.name || `Type ${id}`;
   const quantity = (q: number, id: number | null) =>
     `${num(q)}${id === null ? "" : items.get(id)?.quantityKind === "continuous" ? " kg" : items.get(id)?.quantityKind === "discrete" ? " ×" : ""}`;
+  const amount = (x: { quantity: number | null; volume: number | null; typeID: number | null }) =>
+    x.quantity === null ? `${num(x.volume!)} m³` : quantity(x.quantity, x.typeID);
   const rows =
     tab === "traits"
       ? Object.entries(data.traits).filter(
@@ -426,16 +414,21 @@ function ChemistryView({
         {tab === "schemas"
           ? schema.slice(0, limit).map((r) => (
               <article className="gd-card" key={r.id}>
-                <h3>{r.name}</h3>
+                <h3 className="gd-title">
+                  <ItemIcon typeId={r.outputs[0].typeID} size={48} />
+                  {r.name}
+                </h3>
                 <p className="gd-id">
                   Schema {r.id} · {r.kind} · Duration {r.duration} raw
+                  {r.entitlement && ` · Entitlement ${r.entitlement}`}
                 </p>
                 <h4>Inputs</h4>
                 <ul className="gd-lines">
                   {r.inputs.map((x) => (
                     <li key={x.index}>
                       <strong>
-                        {quantity(x.quantity, x.typeID)}{" "}
+                        {x.typeID !== null && <ItemIcon typeId={x.typeID} size={24} />}
+                        {amount(x)}{" "}
                         {x.typeID === null
                           ? "Qualifying material"
                           : label(x.typeID)}
@@ -444,7 +437,9 @@ function ChemistryView({
                         Slot {x.index}
                         {x.typeID !== null
                           ? ` · Type ${x.typeID}`
-                          : " · Unit: material-dependent"}
+                          : x.quantity === null
+                            ? " · By volume"
+                            : " · Unit: material-dependent"}
                       </small>
                       {x.traits.map((t) => (
                         <details key={t}>
@@ -465,9 +460,13 @@ function ChemistryView({
                   {r.outputs.map((x) => (
                     <li key={x.index}>
                       <strong>
+                        <ItemIcon typeId={x.typeID} size={24} />
                         {quantity(x.quantity, x.typeID)} {label(x.typeID)}
                       </strong>
-                      <small>Type {x.typeID}</small>
+                      <small>
+                        Type {x.typeID}
+                        {x.yieldRule && ` · Yield rule ${x.yieldRule}`}
+                      </small>
                     </li>
                   ))}
                 </ul>
@@ -476,6 +475,7 @@ function ChemistryView({
                   <ul className="gd-lines">
                     {r.facilities.map((f) => (
                       <li key={f.typeID}>
+                        <ItemIcon typeId={f.typeID} size={24} />
                         {label(f.typeID)}
                         <small>
                           Type {f.typeID} · Max multiplier {f.maxMultiplier}
@@ -535,47 +535,6 @@ function ChemistryView({
     </section>
   );
 }
-function TextView() {
-  const state = useData("strings");
-  const [query, setQuery] = useState("");
-  const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return q.length < 2
-      ? []
-      : Object.entries(state.data?.strings ?? {})
-          .filter(([id, s]) => id === q || s.toLowerCase().includes(q))
-          .slice(0, 100);
-  }, [state.data, query]);
-  return (
-    <section>
-      <input
-        aria-label="Search client text"
-        placeholder="Text or message ID"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
-      {!state.data ? (
-        <Status {...state} />
-      ) : (
-        <>
-          <p className="gd-muted">
-            {query.trim().length < 2
-              ? "Enter two characters"
-              : `${matches.length} results · Limit 100`}
-          </p>
-          {matches.map(([id, s]) => (
-            <details className="gd-card" key={id}>
-              <summary>
-                Message {id} · {s.slice(0, 140)}
-              </summary>
-              <p className="gd-description">{s}</p>
-            </details>
-          ))}
-        </>
-      )}
-    </section>
-  );
-}
 function EventsView() {
   const state = useData("events");
   return !state.data ? (
@@ -598,7 +557,7 @@ function ChangesView() {
   ) : (
     <section>
       <p className="gd-muted">
-        Client types vs {state.data.baselineBuild} · +
+        Published types vs build {state.data.baselineBuild} · +
         {state.data.typeDelta.added} / −{state.data.typeDelta.removed} /{" "}
         {state.data.typeDelta.changed} changed
       </p>
@@ -610,29 +569,27 @@ function ChangesView() {
             </a>{" "}
             · {p.date}
           </h3>
-          <ul>
-            {p.changes.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ul>
+          {p.changes.length > 0 && (
+            <ul>
+              {p.changes.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+          )}
         </article>
       ))}
     </section>
   );
 }
 export function GameDataPanel() {
-  const [tab, setTab] = useState<Tab>("items"),
-    [all, setAll] = useState(false);
+  const [tab, setTab] = useState<Tab>("items");
   const meta = useData("meta");
   const needsCatalog =
     tab === "items" ||
     tab === "schemas" ||
     tab === "traits" ||
     tab === "properties";
-  const catalog = useData(
-    tab === "items" && all ? "catalog-all" : "catalog",
-    !!meta.data && needsCatalog,
-  );
+  const catalog = useData("catalog", !!meta.data && needsCatalog);
   const chemistry = useData("chemistry", !!meta.data && needsCatalog);
   return (
     <div className="game-data-current">
@@ -640,7 +597,7 @@ export function GameDataPanel() {
         <h2>Game Data</h2>
         {meta.data && (
           <span>
-            Stillness · Cycle 7 · Build {CURRENT_DATA_BUILD} ·{" "}
+            Stillness · Cycle 8 · Build {CURRENT_DATA_BUILD} ·{" "}
             {meta.data.snapshotDate}
           </span>
         )}
@@ -650,8 +607,8 @@ export function GameDataPanel() {
       ) : (
         <>
           <p className="gd-muted">
-            {meta.data.counts.schemas} schemas · {meta.data.counts.traits}{" "}
-            traits · {meta.data.counts.properties} properties · Patch{" "}
+            {meta.data.counts.items} items · {meta.data.counts.schemas} schemas ·{" "}
+            {meta.data.counts.traits} traits · {meta.data.counts.properties} properties · Patch{" "}
             {meta.data.latestPatch}
           </p>
           <nav aria-label="Game Data sections">
@@ -666,12 +623,7 @@ export function GameDataPanel() {
             ))}
           </nav>
           {tab === "items" && (
-            <Items
-              catalog={catalog}
-              all={all}
-              setAll={setAll}
-              chemistry={chemistry.data}
-            />
+            <Items catalog={catalog} chemistry={chemistry.data} />
           )}
           {(["schemas", "traits", "properties"] as Tab[]).includes(tab) &&
             (!catalog.data ? (
@@ -690,7 +642,6 @@ export function GameDataPanel() {
                 tab={tab as "schemas" | "traits" | "properties"}
               />
             ))}
-          {tab === "strings" && <TextView />}
           {tab === "events" && <EventsView />}
           {tab === "changes" && <ChangesView />}
           {tab === "icons" && <IconGallery />}
@@ -702,11 +653,9 @@ export function GameDataPanel() {
                 {[
                   "meta",
                   "catalog",
-                  "catalog-all",
                   "chemistry",
                   "chemistry-rules",
                   "attributes",
-                  "strings",
                   "events",
                   "changes",
                 ].map((file) => (
@@ -725,11 +674,11 @@ export function GameDataPanel() {
                 <h3>Official sources</h3>
                 <p>
                   <a
-                    href="https://evefrontier.com/en/news/patch-notes-founder-access-0-7-6-3-vestiges"
+                    href="https://evefrontier.com/en/news/patch-notes-founder-access-0-8-0-0-sigils"
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Patch notes · 0.7.6.3
+                    Patch notes · 0.8.0.0
                   </a>
                 </p>
                 <p>
