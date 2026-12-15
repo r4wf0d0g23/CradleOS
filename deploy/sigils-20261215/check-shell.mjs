@@ -55,6 +55,7 @@ try {
     await heading("CradleOS").waitFor();
     await page.getByRole("link", {name:"Guide ↗",exact:true}).click();
     await heading("Cycle 8 · Sigils guide").waitFor();
+    await page.waitForLoadState("load");
     assert.equal(await page.locator("header").evaluate(element => getComputedStyle(element).display), "flex");
     assert.ok(await fits());
     await page.getByRole("link", {name:"Return to CradleOS"}).click();
