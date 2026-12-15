@@ -1,4 +1,4 @@
-"""Stage only launcher-verified build 3847335 inputs into a fresh research directory."""
+"""Stage only launcher-verified build 3849587 inputs into a fresh research directory."""
 import argparse
 import configparser
 import csv
@@ -8,8 +8,8 @@ import re
 import shutil
 from pathlib import Path
 
-BUILD = "3847335"
-APP_HASH = "81618c97d25c82030bfd266ab78b1b1129d2407c03e56f928db250a34ce4b498"
+BUILD = "3849587"
+APP_HASH = "e1ab8671feadf7f7d546926bcb09ebaf76c4d55be8a97419ee263c8a8f36b3f1"
 TOOLS = Path(__file__).resolve().parent
 CLIENT = Path.home() / "frontier-client/launcher/fex-linux/wineprefix/drive_c/CCP/EVE Frontier"
 WORKSPACE = TOOLS.parents[3]

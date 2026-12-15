@@ -19,6 +19,7 @@ import {
 } from "./lib/sigils/current";
 import { fixed } from "./lib/worldV1/deployment";
 import { isMuted, playPowerOn, toggleMuted } from "./lib/sound";
+import MAUFooterPill from "./components/MAUFooterPill";
 import "./styles/sigils.css";
 
 const Arcade = lazy(() =>
@@ -29,6 +30,11 @@ const Arcade = lazy(() =>
 const GameData = lazy(() =>
   import("./components/GameDataPanel").then((mod) => ({
     default: mod.GameDataPanel,
+  })),
+);
+const Killboard = lazy(() =>
+  import("./components/SigilsKillboard").then((mod) => ({
+    default: mod.SigilsKillboard,
   })),
 );
 const pages = {
@@ -470,8 +476,10 @@ export default function SigilsApp() {
             <Riders />
           ) : page === "gamedata" ? (
             <GameData />
-          ) : page === "intel" || page === "known-space" ? (
-            <Intel map={page === "known-space"} />
+          ) : page === "intel" ? (
+            <Killboard />
+          ) : page === "known-space" ? (
+            <Intel map />
           ) : page === "arcade" ? (
             <Arcade />
           ) : (
@@ -485,6 +493,7 @@ export default function SigilsApp() {
         </div>
       </main>
       <footer className="sigils-footer"><a href="/" aria-label="CradleOS home">CradleOS</a><span>Stillness · Read-only</span><a href="/guide/">Guide ↗</a></footer>
+      <MAUFooterPill />
     </div>
   );
 }

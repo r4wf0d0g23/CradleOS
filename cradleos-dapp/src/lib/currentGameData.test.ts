@@ -14,7 +14,7 @@ const read = <K extends keyof DataFiles>(name: K) =>
   JSON.parse(
     readFileSync(
       new URL(
-        `../../public/data/game-data-cycle8-3847335/${name}.json`,
+        `../../public/data/game-data-cycle8-3849587/${name}.json`,
         import.meta.url,
       ),
       "utf8",
@@ -63,7 +63,7 @@ describe("current native reference snapshot", () => {
     "changes",
   ] as const)
     it(`validates actual ${file} payload`, () => {
-      expect(validateCurrentData(file, read(file)).build).toBe("3847335");
+      expect(validateCurrentData(file, read(file)).build).toBe("3849587");
     });
   it("validates trait-only and fractional schema references", () => {
     validateChemistryLinks(chemistry, catalog);
@@ -157,7 +157,7 @@ describe("current native reference snapshot", () => {
     expect(byProperties).toBeGreaterThan(inputs.length / 2);
     const rules = JSON.parse(
       readFileSync(
-        "public/data/game-data-cycle8-3847335/chemistry-rules.json",
+        "public/data/game-data-cycle8-3849587/chemistry-rules.json",
         "utf8",
       ),
     ).tables as Record<string, Record<string, unknown>>;
@@ -173,7 +173,7 @@ describe("current native reference snapshot", () => {
       for (const x of [...r.inputs, ...r.outputs, ...r.facilities])
         if (x.typeID !== null) expect(ids.has(x.typeID)).toBe(true);
     }
-    // No facility lists these in build 3847335: recycled lens and the dogma test module.
+    // No facility lists these in build 3849587: recycled lens and the dogma test module.
     for (const id of [111, 11])
       expect(chemistry.schemas.some((r) => r.id === id)).toBe(false);
   });

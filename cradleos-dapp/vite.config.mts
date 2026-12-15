@@ -23,7 +23,7 @@ export default defineConfig({
         ...["frontier-drift", "rift-run", "voidhook", "signal-diver", "gatebreaker", "feral-circuit", "dockyard-panic", "wreck-runner", "salvage-swarm", "scrapline-defense"].map(name => `arcade/${name}.webp`)];
       for (const fileName of files) this.emitFile({ type: "asset", fileName, source: readFileSync(new URL(`./public/${fileName}`, import.meta.url)) });
       // Build-tagged Cycle 8 reference data and its ID-joined icon index; no other data directory is published.
-      for (const dir of ["data/game-data-cycle8-3847335", "data/icons-cycle8-3847335"])
+      for (const dir of ["data/game-data-cycle8-3849587", "data/icons-cycle8-3849587"])
         for (const entry of readdirSync(new URL(`./public/${dir}`, import.meta.url), { recursive: true }) as string[])
           if (/\.(json|png|txt)$/.test(entry)) this.emitFile({ type: "asset", fileName: `${dir}/${entry}`, source: readFileSync(new URL(`./public/${dir}/${entry}`, import.meta.url)) });
     },

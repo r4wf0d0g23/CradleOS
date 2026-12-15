@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { iconAssetUrl, validateGameIcons, type GameIcons } from "./gameIcons";
 
-const data = () => JSON.parse(readFileSync("public/data/icons-cycle8-3847335/manifest.json", "utf8")) as GameIcons;
+const data = () => JSON.parse(readFileSync("public/data/icons-cycle8-3849587/manifest.json", "utf8")) as GameIcons;
 describe("current-client icon identity and paths", () => {
   it("joins client art by ID and never presents placeholder or external art", () => {
     const pack = validateGameIcons(data());

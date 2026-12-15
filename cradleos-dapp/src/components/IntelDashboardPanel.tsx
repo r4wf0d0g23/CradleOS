@@ -1,6 +1,6 @@
 import { readEventPage, type EventCursor } from "../lib/eventRead";
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { SERVER_ENV } from "../constants";
+import { SERVER_ENV, SUI_TESTNET_RPC } from "../constants";
 import { bcs } from "@mysten/sui/bcs";
 import { deriveDynamicFieldID } from "@mysten/sui/utils";
 import { rpcGetObject, rpcPMap, fetchTribeInfo } from "../lib";
@@ -812,6 +812,8 @@ function KillFeedTab({
       {openKill && (
         <KillCardModal
           kill={openKill}
+          server={SERVER_ENV}
+          rpcUrl={SUI_TESTNET_RPC}
           charMap={charMap}
           sysMap={sysMap}
           charTribeMap={charTribeMap}

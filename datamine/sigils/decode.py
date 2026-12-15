@@ -33,7 +33,7 @@ def plain(value, depth=0):
     return record
 
 proof = json.loads((root/"inputs.json").read_text())
-if (proof["build"],proof["namespace"],proof["manifests"]["index_stillness.txt"]) != ("3847335","Stillness/Cycle8","81618c97d25c82030bfd266ab78b1b1129d2407c03e56f928db250a34ce4b498"):
+if (proof["build"],proof["namespace"],proof["manifests"]["index_stillness.txt"]) != ("3849587","Stillness/Cycle8","e1ab8671feadf7f7d546926bcb09ebaf76c4d55be8a97419ee263c8a8f36b3f1"):
     raise ValueError("Unreviewed build")
 for entry in proof["files"]:
     if digest(root/entry["file"]) != entry["sha256"]:

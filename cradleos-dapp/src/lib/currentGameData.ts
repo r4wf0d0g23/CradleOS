@@ -1,7 +1,7 @@
 import world from "./sigils/world.json";
 export const CURRENT_DATA_WORLD = world.packages.core.originalId;
 const CURRENT_WORLD = CURRENT_DATA_WORLD;
-export const CURRENT_DATA_BUILD = "3847335";
+export const CURRENT_DATA_BUILD = "3849587";
 export const CURRENT_DATA_BASE = `${import.meta.env.BASE_URL ?? "/"}data/game-data-cycle8-${CURRENT_DATA_BUILD}`;
 export type Envelope = {
   schemaVersion: 2;

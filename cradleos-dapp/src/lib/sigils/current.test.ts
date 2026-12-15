@@ -239,3 +239,32 @@ it("treats an empty rider page as empty and never invents rider details", async 
   replies(riderEvents([riderEvent]), { data: { chainIdentifier: chain, checkpoint: { sequenceNumber: 418237807, query: { multiGetObjects: [] } } } });
   await expect(readRiders(signal)).rejects.toThrow(/Characters unavailable/);
 });
+
+it("reads a full page of riders within the service's per-request limit", async () => {
+  // Observed on Stillness on launch day: one request for the components of 21+ objects is refused outright.
+  const ids = Array.from({ length: 25 }, (_, i) => String(2112200000 + i));
+  const object = (id: string) => ({
+    address: entityAddress(id),
+    asMoveObject: {
+      owner: { __typename: "Shared" },
+      contents: { type: { repr: `${core}::entity::Entity` }, json: { id: entityAddress(id), version: "1", key: { id, tenant: "stillness" } } },
+      dynamicFields: { pageInfo: { hasNextPage: false }, nodes: [identity, component(`${world.packages.metadata.originalId}::metadata::Metadata`, { name: `Rider ${id}` })] },
+    },
+  });
+  const sizes: number[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => {
+    const { variables } = JSON.parse(String(init.body));
+    if (!variables.keys)
+      return Response.json(riderEvents(ids.map((id, i) => ({
+        timestamp: new Date(Date.parse("2026-12-15T12:00:00Z") + i * 1000).toISOString(),
+        contents: { type: { repr: `${characterOrigin}::identity::CharacterCreated` }, json: { character_id: entityAddress(id), key: { id, tenant: "stillness" } } },
+      }))));
+    sizes.push(variables.keys.length);
+    if (variables.keys.length > 20) return Response.json({ data: null, errors: [{ message: "Exceeded the maximum number (21) of queries" }] });
+    return Response.json({ data: { chainIdentifier: chain, checkpoint: { sequenceNumber: 418237807, query: { multiGetObjects: variables.keys.map((k: { address: string }) => object(ids.find((id) => entityAddress(id) === k.address)!)) } } } });
+  }));
+  const page = await readRiders(signal);
+  expect(page.riders.length).toBe(25);
+  expect(page.riders[0].name).toBe("Rider 2112200024");
+  expect(sizes).toEqual([15, 10]);
+});

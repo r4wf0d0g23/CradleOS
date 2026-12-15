@@ -46,7 +46,8 @@
 .sigils-table thead th { color: var(--ccp-secondary); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; background: rgba(8,5,2,.88); }
 .sigils-table tbody th { color: var(--hud-accent-2); font-weight: 700; white-space: normal; min-width: 9rem; }
 .sigils-table tbody tr:last-child :is(th, td) { border-bottom: 0; }
-.sigils-footer { border-top: 1px solid var(--hud-border); margin-top: 16px; padding: 12px 0; }
+/* The space below the footer is where the fixed activity bubble sits, so it never covers the footer's links. */
+.sigils-footer { border-top: 1px solid var(--hud-border); margin-top: 16px; padding: 12px 0; margin-bottom: 64px; }
 .sigils-footer a:last-child { margin-left: auto; }
 @media (max-width: 640px) {
   .sigils-tabs a { padding: 5px 7px; font-size: 10px; min-height: 32px; }

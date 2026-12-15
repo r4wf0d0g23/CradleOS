@@ -1,3 +1,5 @@
+import apps from "../lib/sigils/apps.json";
+
 export const SITE = "https://cradleos.io";
 export const REPORT_URL = `${SITE}/partners/metrics/`;
 export const SOURCE_URL = "https://keeper.reapers.shop/telemetry/combined";
@@ -5,17 +7,10 @@ export const REPOSITORY = "https://github.com/r4wf0d0g23/CradleOS";
 export const SOURCE_BRANCH = `${REPOSITORY}/tree/cycle7-vestiges-20261002`;
 export const ARCHIVE_URL = `${SOURCE_BRANCH}/deploy`;
 // This is the aggregator's actual scope, not a claim that all app packages are indexed.
-export const TRACKED_CONTRACTS = {
-  "0x2581b5d820e604306efa2604970387055e20830f9e3b424b7fed3f78e68361a6": "Core",
-  "0x58fec9cb6c4026d6951d6df86442c281dfd69b6c7a2225d7016c08674e1b3e35":
-    "Turrets",
-  "0x9628fb3b5c589d627d2127581e0c3eb46c3af1f0c1171ce78d0992aebaedbec3":
-    "Casino",
-  "0xd73c02463c1c679c94a5d7a133a944798870a2da302a6f4f52f626aa0010721e":
-    "Legacy storage",
-  "0xf1166f0e22b5c1407ee16d2ff5ce0a3a1d101827b82747df53ff636883b5abec":
-    "Voting",
-} as const;
+// Cycle 8 starts with the casino package alone; others join as they are published for the new world.
+export const TRACKED_CONTRACTS: Record<string, string> = {
+  [apps.packages.casino]: "Casino",
+};
 export type Release = {
   date: string;
   title: string;

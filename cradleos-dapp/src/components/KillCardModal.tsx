@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { SERVER_ENV, SUI_TESTNET_RPC } from "../constants";
 
 // ── Suiscan URL helper ────────────────────────────────────────────────────────
 const SUISCAN_BASE = "https://suiscan.xyz/testnet";
@@ -46,6 +45,10 @@ export interface KillRecord {
 
 interface KillCardModalProps {
   kill: KillRecord;
+  /** World the kill belongs to, shown on the card. */
+  server: string;
+  /** JSON-RPC endpoint used to look up the transaction of a kill that arrives without one. */
+  rpcUrl?: string;
   charMap: Map<string, string>;
   sysMap: Map<string, string>;
   /** Character item_id → tribe_id. Empty / missing = no tribe affiliation. */
@@ -229,7 +232,7 @@ function Combatant({
 }
 
 // ── Main modal ────────────────────────────────────────────────────────────────
-export function KillCardModal({ kill, charMap, sysMap, charTribeMap, tribeInfoMap, allKills, onOpenPlayer, onClose }: KillCardModalProps) {
+export function KillCardModal({ kill, server, rpcUrl, charMap, sysMap, charTribeMap, tribeInfoMap, allKills, onOpenPlayer, onClose }: KillCardModalProps) {
   // ── Escape key + body scroll lock ─────────
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -251,9 +254,9 @@ export function KillCardModal({ kill, charMap, sysMap, charTribeMap, tribeInfoMa
   const [txDigest, setTxDigest] = useState<string | null>(kill._txDigest ?? null);
   useEffect(() => {
     if (txDigest) return;
-    if (!kill.objectId || kill.objectId.startsWith("evt:")) return; // synthetic id, can't fetch
+    if (!rpcUrl || !kill.objectId || kill.objectId.startsWith("evt:")) return; // synthetic id, can't fetch
     let cancelled = false;
-    fetch(SUI_TESTNET_RPC, {
+    fetch(rpcUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -275,7 +278,7 @@ export function KillCardModal({ kill, charMap, sysMap, charTribeMap, tribeInfoMa
     return () => {
       cancelled = true;
     };
-  }, [kill.objectId, txDigest]);
+  }, [kill.objectId, txDigest, rpcUrl]);
 
   // ── Derived display values ─────────
   const killerId = kill.killer_id?.item_id ?? "";
@@ -431,7 +434,7 @@ export function KillCardModal({ kill, charMap, sysMap, charTribeMap, tribeInfoMa
                 {lossType} LOSS
               </span>
               <span style={{ color: C.cyanDim, letterSpacing: "0.1em" }}>
-                {SERVER_ENV.toUpperCase()}
+                {server.toUpperCase()}
               </span>
               <span style={{ color: C.amberDim, letterSpacing: "0.06em" }}>
                 {formatRelative(secondsAgo)}

@@ -7,11 +7,15 @@ import {
   MAX_AGE,
 } from "./model";
 import { TRACKED_CONTRACTS } from "./data";
-const now = Date.parse("2026-10-29T15:00:00Z");
+import apps from "../lib/sigils/apps.json";
+const START = apps.cycleStartedAt;
+// Forty days into Cycle 8, so the window is a full rolling 30 days.
+const now = Date.parse("2027-01-23T15:00:00Z");
 const source = () => ({
-  schema_version: 2,
+  schema_version: 3,
   metric: "verified_wallets",
-  cycle: 7,
+  cycle: 8,
+  cycle_started_at: START,
   chain_id: "4c78adac",
   window_days: 30,
   since: new Date(now - 30 * DAY).toISOString(),
@@ -20,7 +24,7 @@ const source = () => ({
   wallet_dau: 3,
   onchain_mau: 7,
   combined_mau: 14,
-  wallet_coverage_since: "2026-10-09T15:44:38.271Z",
+  wallet_coverage_since: START,
   onchain_status: "current",
   onchain_indexed_at: new Date(now - 10000).toISOString(),
   packages: Object.keys(TRACKED_CONTRACTS),
@@ -49,15 +53,31 @@ describe("partner aggregate report boundaries", () => {
       expect(value).not.toMatch(/SENTINEL|ARBITRARY_SOURCE_NOTE/);
   });
   it("rejects different cycle or chain", () => {
-    for (const change of [{ cycle: 8 }, { chain_id: "wrong" }])
+    for (const change of [{ cycle: 7 }, { chain_id: "wrong" }])
       expect(() =>
         parsePartnerSnapshot({ ...source(), ...change }, now),
       ).toThrow();
   });
+  it("a young cycle reports from its start, never from the previous cycle", () => {
+    const early = Date.parse(START) + DAY;
+    const raw = {
+      ...source(),
+      generated_at: new Date(early).toISOString(),
+      since: START,
+      onchain_indexed_at: new Date(early - 1000).toISOString(),
+    };
+    expect(parsePartnerSnapshot(raw, early).window_start).toBe(START);
+    expect(() =>
+      parsePartnerSnapshot(
+        { ...raw, since: new Date(early - 30 * DAY).toISOString() },
+        early,
+      ),
+    ).toThrow();
+  });
   it("rejects missing, duplicate or unexpected contracts rather than silently changing attribution", () => {
     for (const packages of [
       [],
-      Object.keys(TRACKED_CONTRACTS).slice(1),
+      ["0x" + "1".repeat(64)],
       Array(5).fill(Object.keys(TRACKED_CONTRACTS)[0]),
       [...Object.keys(TRACKED_CONTRACTS), "0x123"],
     ])
@@ -119,7 +139,7 @@ describe("partner aggregate report boundaries", () => {
     s.selected_releases[0].title = "=1+1";
     const csv = snapshotCsv(s, now);
     expect(csv).toContain('"\'=1+1"');
-    expect(csv).toContain("2026-10-29T00:00:00.000Z");
+    expect(csv).toContain("2027-01-23T00:00:00.000Z");
     expect(csv).toContain("sign_in_coverage_since");
     expect(csv).toContain("Operator wallets are included.");
     expect(csv).toContain("https://github.com/r4wf0d0g23/CradleOS/commit/");
@@ -136,7 +156,7 @@ it("expires current chain data at its own index freshness boundary", () => {
   expect(() => assertFresh(s, now + 1001)).toThrow();
 });
 it("expires today counts at UTC midnight and rejects future-day snapshots", () => {
-  const at = Date.parse("2026-10-29T23:59:59Z");
+  const at = Date.parse("2027-01-23T23:59:59Z");
   const raw = {
     ...source(),
     generated_at: new Date(at).toISOString(),
@@ -181,6 +201,6 @@ it("normalizes dates before display or CSV date slicing", () => {
     },
     now,
   );
-  expect(s.generated_at).toBe("2026-10-29T15:00:00.000Z");
-  expect(snapshotCsv(s, now)).toContain("2026-10-29T00:00:00.000Z");
+  expect(s.generated_at).toBe("2027-01-23T15:00:00.000Z");
+  expect(snapshotCsv(s, now)).toContain("2027-01-23T00:00:00.000Z");
 });

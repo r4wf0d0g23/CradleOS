@@ -1,0 +1,9 @@
+{
+  "cycle": 8,
+  "chainId": "4c78adac",
+  "cycleStartedAt": "2026-12-14T13:02:55.046Z",
+  "cycleStartCheckpoint": 417847467,
+  "packages": {
+    "casino": "0xadd24b4f07dc8fe9f6e03e6128bc1507d7bc13256dab83a4c3cc5399f8d38500"
+  }
+}

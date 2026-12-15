@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { parseActivity, type ActivityTelemetry } from "../lib/activityTelemetry";
+import { activityWindowLabel, parseActivity, type ActivityTelemetry } from "../lib/activityTelemetry";
 
 const ENDPOINT = "https://keeper.reapers.shop/telemetry/combined";
 
@@ -37,7 +37,8 @@ export default function MAUFooterPill() {
   }, []);
 
   const total = data?.combined_mau;
-  const label = error ? "Activity unavailable" : !data ? "Activity loading…" : total === null ? "Activity incomplete" : `${total} verified wallets · 30d`;
+  const span = data ? activityWindowLabel(data) : "";
+  const label = error ? "Activity unavailable" : !data ? "Activity loading…" : total === null ? "Activity incomplete" : `${total} verified ${total === 1 ? "wallet" : "wallets"} · ${span}`;
   return (
     <div data-activity-counter style={{ position:"fixed", bottom:12, right:12, zIndex:1000,
       background:"rgba(8,18,28,0.95)", border:"1px solid rgba(64,192,255,0.35)", borderRadius:expanded ? 14 : 999,
@@ -50,10 +51,10 @@ export default function MAUFooterPill() {
       </button>
       {expanded && <div id="cradleos-activity-details" style={{padding:"0 14px 12px"}}>
         {data && <dl style={{display:"grid",gridTemplateColumns:"1fr auto",gap:"4px 16px",margin:0}}>
-          <dt>On-chain · 30d</dt><dd style={{margin:0}}>{data.onchain_mau ?? "—"}</dd>
-          <dt>Sign-ins · 30d</dt><dd style={{margin:0}}>{data.wallet_mau}</dd>
+          <dt>On-chain · {span}</dt><dd style={{margin:0}}>{data.onchain_mau ?? "—"}</dd>
+          <dt>Sign-ins · {span}</dt><dd style={{margin:0}}>{data.wallet_mau}</dd>
           <dt>Today · UTC</dt><dd style={{margin:0}}>{data.wallet_dau}</dd>
-          <dt>Sign-ins since</dt><dd style={{margin:0}}>{new Date(data.wallet_coverage_since).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</dd>
+          <dt>Counted since</dt><dd style={{margin:0}}>{new Date(data.since).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</dd>
           <dt>Chain updated</dt><dd style={{margin:0}}>{data.onchain_indexed_at ? new Date(data.onchain_indexed_at).toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"}) : "—"}</dd>
           {data.onchain_status !== "current" && <><dt>Chain status</dt><dd style={{margin:0}}>{data.onchain_status === "stale" ? "Stale" : "Unavailable"}</dd></>}
         </dl>}

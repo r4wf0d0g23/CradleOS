@@ -61,7 +61,8 @@ try {
     await page.getByRole("link", {name:"Return to CradleOS"}).click();
     await heading("World addresses").waitFor();
     assert.equal(await page.evaluate(() => window.walletProbes), 0);
-    assert.ok(!requests.some(url => /keeper\.reapers\.shop|\/api\/origins/.test(url)));
+    // The activity bubble's one aggregate read is the only request the shell makes to the keeper host.
+    assert.ok(!requests.some(url => url !== "https://keeper.reapers.shop/telemetry/combined" && /keeper\.reapers\.shop|\/api\/origins/.test(url)));
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({width,appearance,shell:"full, in-app tabs, compact link, Home, guide",overflow:false}));
     await context.close();

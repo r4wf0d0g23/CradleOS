@@ -1,5 +1,5 @@
 EVE Frontier client artwork © Fenris Creations All rights reserved.
-Extracted from Stillness / Cycle 8 / client build 3847335 for CradleOS companion UI use.
+Extracted from Stillness / Cycle 8 / client build 3849587 for CradleOS companion UI use.
 These original game assets are not covered by CradleOS's MIT code license.
 This pack does not grant a license to third-party artwork or imply Fenris Creations endorsement.
 No raw executables, credentials, or client databases are distributed here.

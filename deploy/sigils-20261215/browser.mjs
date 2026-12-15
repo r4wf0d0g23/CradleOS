@@ -18,11 +18,11 @@ try {
     await page.addInitScript(()=>{localStorage.setItem('cradleos.comics.progress.v1','{"saved":{"chapter":2,"page":1}}');window.walletProbes=0;window.addEventListener('wallet-standard:app-ready',()=>window.walletProbes++);});
     const visit=async(path,text)=>{await page.goto(base+path,{waitUntil:'domcontentloaded'});await page.getByText(text,{exact:true}).first().waitFor({timeout:20000});checks.push({width,path,text});};
     await visit('/','World addresses');
-    await visit('/#/gamedata','Game Data');await page.getByText(/Stillness · Cycle 8 · Build 3847335/).waitFor({timeout:20000});
+    await visit('/#/gamedata','Game Data');await page.getByText(/Stillness · Cycle 8 · Build 3849587/).waitFor({timeout:20000});
     const itemIcon=page.locator('.gd-card img.game-icon').first();await itemIcon.waitFor({timeout:20000});await itemIcon.evaluate(image=>image.decode());assert.ok(await itemIcon.evaluate(image=>image.naturalWidth>0));
     assert.doesNotMatch(await itemIcon.getAttribute('src'),/cycle7/);assert.equal(await page.locator('.gd-card').first().locator('dt').count()>=3,true);
     await page.getByRole('button',{name:'Schemas',exact:true}).click();await page.getByText(/^Schema \d+ · /).first().waitFor({timeout:20000});
-    await page.getByRole('button',{name:'Icons',exact:true}).click();await page.getByRole('heading',{name:'Icon pack'}).waitFor({timeout:20000});await page.getByText(/Stillness · Cycle 8 · Build 3847335/).first().waitFor();
+    await page.getByRole('button',{name:'Icons',exact:true}).click();await page.getByRole('heading',{name:'Icon pack'}).waitFor({timeout:20000});await page.getByText(/Stillness · Cycle 8 · Build 3849587/).first().waitFor();
     await visit('/storage?storefront=old','Assembly Status');await page.getByText('Inspect sample entity',{exact:true}).click();
     await page.getByRole('heading',{name:'Access policy'}).waitFor({timeout:20000});await page.getByRole('heading',{name:'Projected power'}).waitFor({timeout:20000});
     const grid=await page.locator('section').filter({has:page.getByRole('heading',{name:'Projected power'})}).innerText();assert.match(grid,/Chain clock: 20/);assert.match(grid,/ MW/);const entity=await page.getByText(/^Entity \d+ · Checkpoint \d+$/).innerText();checks.push({width,entity,grid:grid.split('\n').slice(0,3)});
@@ -30,7 +30,7 @@ try {
     await visit('/#/query','Stillness characters · Newest first');const rider=page.locator('.sigils-table tbody tr').first();await rider.waitFor({timeout:20000});
     assert.deepEqual(await page.locator('.sigils-table thead th').allInnerTexts().then(names=>names.map(name=>name.toUpperCase())),['RIDER','TRIBE','RIDER ID','CREATED','WALLET']);
     const cells=await rider.locator('th,td').allInnerTexts();assert.ok(cells[0].trim().length>0);assert.match(cells[2],/^\d+$/);assert.match(cells[4],/^0x[0-9a-f]{6}…[0-9a-f]{6}$/);assert.doesNotMatch(await page.locator('main').innerText(),/Checkpoint/);checks.push({width,rider:cells.slice(0,3)});
-    await visit('/#/intel','Killmail sample');await page.getByText(/Checkpoint \d+ · First object page/).waitFor();
+    await visit('/#/intel','KILL FEED');await page.getByText(/CHECKPOINT \d+/).waitFor({timeout:30000});
     await visit('/known-space','Gate routes: unverified');await page.getByText(/Checkpoint \d+ · First object page/).waitFor();
     for (const path of ['/#upgrade','/#vote','/#/archive','/#/origins','/#/comic','/#/gates']) await visit(path,'Not deployed for Sigils');
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('cradleos.comics.progress.v1')).saved.page),1);

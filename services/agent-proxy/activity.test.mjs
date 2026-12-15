@@ -8,7 +8,7 @@ import { createActivity, address, DAY, WINDOW, FRESH_MS } from './activity.mjs';
 const databases = new Set();
 after(() => { for (const db of databases) if (db.isOpen) db.close(); });
 const NOW = Date.parse('2026-10-09T12:00:00Z');
-const config = {chainId:'4c78adac',cycle:7,graphql:'https://test.invalid',packages:{core:address('0x1'),other:address('0x2')}};
+const config = {chainId:'4c78adac',cycle:7,cycleStartedAt:'2026-01-01T00:00:00Z',graphql:'https://test.invalid',packages:{core:address('0x1'),other:address('0x2')}};
 const tx = (digest,who='0xa',ts=NOW-1000,status='SUCCESS') => ({digest,sender:{address:who},effects:{status,timestamp:new Date(ts).toISOString()}});
 const page = (nodes=[],more=false,cursor=null) => ({transactions:{nodes,pageInfo:{hasPreviousPage:more,startCursor:cursor}}});
 function setup(options={}) {
@@ -103,9 +103,46 @@ test('polls coalesce while running and all packages commit atomically',async()=>
  await new Promise(r=>setImmediate(r));assert.equal(h.activity.summary().combined_mau,null);unblock();await one;assert.equal(h.activity.summary().combined_mau,0);
 });
 
-test('deployment config matches current app package set and chain',()=>{
+test('a cycle younger than 30 days counts only from its start: earlier proofs and calls are excluded',async()=>{
+ const START=NOW-DAY, young={...config,cycle:8,cycleStartedAt:new Date(START).toISOString()};
+ const h=setup({config:young});
+ for(const [who,ts] of [['0xa',START],['0xb',START-1],['0xc',NOW-1000]]) h.db.prepare('INSERT INTO activity_wallet_v2 VALUES (?,?,?)').run(address(who),new Date(ts).toISOString().slice(0,10),ts);
+ h.handler(v=>v.pkg!==address('0x1')?page([]):v.before===null?page([tx('new','0xd',START+5)],true,'page2'):page([tx('old','0xe',START-1),tx('edge','0xf',START)],true,'page3'));
+ assert.equal((await h.activity.poll()).ok,true);const s=h.activity.summary();
+ assert.equal(s.schema_version,3);assert.equal(s.cycle,8);assert.equal(s.cycle_started_at,young.cycleStartedAt);
+ assert.equal(s.since,young.cycleStartedAt);
+ assert.equal(s.wallet_mau,2);assert.equal(s.onchain_mau,2);assert.equal(s.combined_mau,4);
+ // Paging stops at the cycle start instead of walking 30 days into the previous cycle.
+ assert.equal(h.calls.filter(x=>x.variables.pkg===address('0x1')).length,2);
+ assert.equal(h.db.prepare('SELECT count(*) AS n FROM activity_chain_v2').get().n,2);
+});
+
+test('a proof from today but before the cycle started is not a wallet today',()=>{
+ const START=NOW-3600_000, h=setup({config:{...config,cycle:8,cycleStartedAt:new Date(START).toISOString()}});
+ h.db.prepare('INSERT INTO activity_wallet_v2 VALUES (?,?,?)').run(address('0xa'),'2026-10-09',START-1);
+ h.db.prepare('INSERT INTO activity_wallet_v2 VALUES (?,?,?)').run(address('0xb'),'2026-10-09',START+1);
+ const s=h.activity.summary();assert.equal(s.wallet_dau,1);assert.equal(s.wallet_mau,1);
+});
+
+test('after 30 days the window rolls again; a snapshot from the previous cycle is never reused',async()=>{
+ const h=setup();await h.activity.poll();
+ assert.equal(h.activity.summary().since,new Date(NOW-WINDOW).toISOString());
+ const next=setup({db:h.db,config:{...config,cycle:8,cycleStartedAt:new Date(NOW-DAY).toISOString()}});
+ assert.equal(next.activity.summary().onchain_status,'unavailable');assert.equal(next.activity.summary().combined_mau,null);
+ // Sign-in coverage recorded under an earlier cycle is reported from the new cycle's start, not before it.
+ const later=setup({db:h.db,config:{...config,cycle:8,cycleStartedAt:new Date(NOW+3600_000).toISOString()}});later.clock(NOW+7200_000);
+ assert.equal(later.activity.summary().wallet_coverage_since,new Date(NOW+3600_000).toISOString());
+ assert.equal(h.activity.summary().wallet_coverage_since,new Date(NOW).toISOString());
+});
+
+test('a configuration without a cycle number or start time is refused',()=>{
+ for(const patch of [{cycleStartedAt:undefined},{cycleStartedAt:'soon'},{cycle:undefined},{cycle:'8'}]) assert.throws(()=>createActivity({db:new Database(':memory:'),config:{...config,...patch},verify:async()=>{}}),/bad_cycle_config/);
+});
+
+test('deployment config matches the current app package set, cycle and chain',()=>{
  const cfg=JSON.parse(readFileSync(new URL('./telemetry-config.json',import.meta.url)));
- const source=readFileSync(new URL('../../cradleos-dapp/src/lib/cycleDeployment.ts',import.meta.url),'utf8');
- const packages=Object.fromEntries([...source.split('packages: {')[1].split('}')[0].matchAll(/(\w+): "(0x[0-9a-f]{64})"/g)].map(m=>[m[1],m[2]]));
- assert.deepEqual(cfg.packages,packages);assert.equal(cfg.chainId,source.match(/chainId: "([^"]+)"/)[1]);
+ const apps=JSON.parse(readFileSync(new URL('../../cradleos-dapp/src/lib/sigils/apps.json',import.meta.url)));
+ assert.deepEqual(cfg.packages,apps.packages);assert.equal(cfg.chainId,apps.chainId);
+ assert.equal(cfg.cycle,apps.cycle);assert.equal(cfg.cycleStartedAt,apps.cycleStartedAt);
+ for(const id of Object.values(cfg.packages)) assert.match(id,/^0x[0-9a-f]{64}$/);
 });

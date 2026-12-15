@@ -32,9 +32,9 @@ def main():
     database=Path(os.environ.get("XDG_STATE_HOME",str(Path.home()/".local/state")))/"cradleos/sigils"/WORLD/"public-events.sqlite"
     os.umask(0o077)
     for step in range(args.samples):
-        if sha((CLIENT/"index_stillness.txt").read_bytes())!=APP_HASH or sha((CLIENT/"stillness/start.ini").read_bytes())!="550ab8d13005575d5f80f7b15e8e7b596cffa2a3f9b13d9aee4ac0e81ef268df":
+        if sha((CLIENT/"index_stillness.txt").read_bytes())!=APP_HASH or sha((CLIENT/"stillness/start.ini").read_bytes())!="2c18fa1ffd15656ee7897b37ff7b93a4531a70d51eb5577a99b647471c08b209":
             raise ValueError("Client updated; requalify before sampling")
-        result={"sampledUtc":datetime.now(timezone.utc).isoformat(),"build":"3847335","world":WORLD,"clientLogs":gameplay(),"publicChainIndex":chain_counts(database)}
+        result={"sampledUtc":datetime.now(timezone.utc).isoformat(),"build":"3849587","world":WORLD,"clientLogs":gameplay(),"publicChainIndex":chain_counts(database)}
         args.output.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
         with args.output.open("a",encoding="utf-8") as stream:
             stream.write(json.dumps(result,sort_keys=True)+"\n")

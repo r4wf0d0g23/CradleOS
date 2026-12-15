@@ -33,7 +33,11 @@ export function parseProof(body, now) {
 
 export function createActivity({ db, config, verify, fetchImpl = fetch, now = Date.now, maxPages = 20 }) {
   const packages = Object.values(config.packages).map(address).sort();
-  const scope = JSON.stringify({ chainId: config.chainId, packages });
+  // Nothing before the current cycle's world existed counts: a new cycle starts every count at zero.
+  const cycleStart = Date.parse(config.cycleStartedAt);
+  if (!Number.isSafeInteger(config.cycle) || !Number.isFinite(cycleStart)) throw new Error('bad_cycle_config');
+  const floor = at => Math.max(at - WINDOW, cycleStart);
+  const scope = JSON.stringify({ chainId: config.chainId, cycle: config.cycle, cycleStart, packages });
   db.exec(`
     CREATE TABLE IF NOT EXISTS activity_wallet_v2(address TEXT, day TEXT, ts INTEGER NOT NULL, PRIMARY KEY(address,day));
     CREATE INDEX IF NOT EXISTS activity_wallet_ts ON activity_wallet_v2(ts);
@@ -96,7 +100,8 @@ export function createActivity({ db, config, verify, fetchImpl = fetch, now = Da
       const indexedAt = Date.parse(checkpoint?.timestamp);
       if (!Number.isSafeInteger(checkpoint?.sequenceNumber) || !Number.isFinite(indexedAt) || indexedAt > started + 30_000 || indexedAt < started - FRESH_MS) throw new Error('index_not_current');
       const retainedFrom = Date.parse(root.earliest?.nodes?.[0]?.timestamp);
-      if (!Number.isFinite(retainedFrom) || retainedFrom > started - WINDOW) throw new Error('history_not_retained');
+      const cutoff = floor(started);
+      if (!Number.isFinite(retainedFrom) || retainedFrom > cutoff) throw new Error('history_not_retained');
       const rows = [];
       const packageCounts = {};
       for (const pkg of packages) {
@@ -112,11 +117,11 @@ export function createActivity({ db, config, verify, fetchImpl = fetch, now = Da
             const ts = Date.parse(tx.effects?.timestamp);
             if (!Number.isFinite(ts) || ts > indexedAt || typeof tx.digest !== 'string' || !tx.digest || !['SUCCESS','FAILURE'].includes(tx.effects?.status)) throw new Error('invalid_transaction');
             oldest = Math.min(oldest, ts);
-            if (ts < started - WINDOW || tx.effects.status !== 'SUCCESS') continue;
+            if (ts < cutoff || tx.effects.status !== 'SUCCESS') continue;
             rows.push({pkg, digest:tx.digest, address:address(tx.sender?.address), ts});
             total++;
           }
-          if (!connection.pageInfo.hasPreviousPage || oldest < started - WINDOW) { complete = true; break; }
+          if (!connection.pageInfo.hasPreviousPage || oldest < cutoff) { complete = true; break; }
           before = connection.pageInfo.startCursor;
           if (!connection.nodes.length || typeof before !== 'string' || !before || cursors.has(before)) throw new Error('pagination_stalled');
           cursors.add(before);
@@ -140,19 +145,20 @@ export function createActivity({ db, config, verify, fetchImpl = fetch, now = Da
   }
 
   function summary() {
-    const at = now(), cutoff = at - WINDOW;
+    const at = now(), cutoff = floor(at);
     const snapshot = getMeta('scope') === scope ? JSON.parse(getMeta('snapshot') || 'null') : null;
     const available = snapshot && !getMeta('poll_error') && at - Date.parse(snapshot.indexed_at) <= FRESH_MS;
     const wallet = db.prepare('SELECT COUNT(DISTINCT address) AS n FROM activity_wallet_v2 WHERE ts>=? AND ts<=?').get(cutoff, at).n;
-    const dau = db.prepare('SELECT COUNT(DISTINCT address) AS n FROM activity_wallet_v2 WHERE day=? AND ts<=?').get(day(at), at).n;
+    const dau = db.prepare('SELECT COUNT(DISTINCT address) AS n FROM activity_wallet_v2 WHERE day=? AND ts>=? AND ts<=?').get(day(at), cutoff, at).n;
     const chain = available ? db.prepare('SELECT COUNT(DISTINCT address) AS n FROM activity_chain_v2 WHERE ts>=? AND ts<=?').get(cutoff, at).n : null;
     const combined = available ? db.prepare(`SELECT COUNT(*) AS n FROM (SELECT address FROM activity_wallet_v2 WHERE ts>=? AND ts<=?
       UNION SELECT address FROM activity_chain_v2 WHERE ts>=? AND ts<=?)`).get(cutoff, at, cutoff, at).n : null;
-    return { schema_version:2, metric:'verified_wallets', cycle:config.cycle, chain_id:config.chainId, window_days:30,
+    const coverage = Math.max(Date.parse(getMeta('wallet_since')), cycleStart);
+    return { schema_version:3, metric:'verified_wallets', cycle:config.cycle, cycle_started_at:iso(cycleStart), chain_id:config.chainId, window_days:30,
       since:iso(cutoff), generated_at:iso(at), wallet_mau:wallet, wallet_dau:dau, onchain_mau:chain, combined_mau:combined,
-      wallet_coverage_since:getMeta('wallet_since'), onchain_status:available ? 'current' : snapshot ? 'stale' : 'unavailable',
+      wallet_coverage_since:iso(coverage), onchain_status:available ? 'current' : snapshot ? 'stale' : 'unavailable',
       onchain_indexed_at:snapshot?.indexed_at ?? null, onchain_checked_at:snapshot?.checked_at ?? null,
-      packages, note:'Unique verified wallet addresses, not people, visits or game rounds. Successful calls to current-cycle app packages plus fresh identity proofs; repeat wallets count once. Legacy unverified pings excluded. Wallet proofs were not reliably verified before wallet_coverage_since; a full month of site use cannot be reconstructed.' };
+      packages, note:'Unique verified wallet addresses, not people, visits or game rounds. Successful calls to current-cycle app packages plus fresh identity proofs; repeat wallets count once. The count covers the last 30 days or the time since the current cycle started (since), whichever is shorter; nothing from an earlier cycle is included. Legacy unverified pings excluded.' };
   }
   function send(res, payload) { res.setHeader('Cache-Control','no-store'); return res.json(payload); }
   const combined = (_req,res) => send(res, summary());

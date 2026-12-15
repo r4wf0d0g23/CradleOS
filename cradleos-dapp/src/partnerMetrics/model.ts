@@ -1,4 +1,5 @@
 import { parseActivity } from "../lib/activityTelemetry";
+import apps from "../lib/sigils/apps.json";
 import {
   RELEASES,
   REPORT_URL,
@@ -12,7 +13,7 @@ export type PartnerSnapshot = {
   schema_version: 1;
   project: "CradleOS";
   environment: "Sui testnet · Stillness";
-  cycle: 7;
+  cycle: 8;
   report_url: string;
   repository: string;
   source_url: string;
@@ -51,13 +52,14 @@ export function parsePartnerSnapshot(
     since = Date.parse(v.since),
     coverage = Date.parse(v.wallet_coverage_since);
   const expected = Object.keys(TRACKED_CONTRACTS).sort();
+  // parseActivity has already tied the cycle, chain and window to this site's current cycle.
   if (
-    meta.cycle !== 7 ||
-    meta.chain_id !== "4c78adac" ||
+    meta.cycle !== 8 ||
+    meta.chain_id !== apps.chainId ||
     !Array.isArray(meta.packages) ||
     meta.packages.length !== expected.length ||
     [...meta.packages].sort().some((p, i) => p !== expected[i]) ||
-    Math.abs(generated - since - 30 * DAY) > 1000 ||
+    generated - since > 30 * DAY ||
     coverage > generated ||
     (v.onchain_indexed_at !== null &&
       (typeof v.onchain_indexed_at !== "string" ||
@@ -70,7 +72,7 @@ export function parsePartnerSnapshot(
     schema_version: 1,
     project: "CradleOS",
     environment: "Sui testnet · Stillness",
-    cycle: 7,
+    cycle: 8,
     report_url: REPORT_URL,
     repository: SOURCE_BRANCH,
     source_url: SOURCE_URL,
@@ -92,7 +94,7 @@ export function parsePartnerSnapshot(
     },
     tracked_contracts: expected.map((package_id) => ({
       package_id,
-      name: TRACKED_CONTRACTS[package_id as keyof typeof TRACKED_CONTRACTS],
+      name: TRACKED_CONTRACTS[package_id],
     })),
     definitions: {
       unit: "Unique wallet addresses, not people or visits.",
@@ -100,10 +102,10 @@ export function parsePartnerSnapshot(
         "Union of verified sign-in and tracked on-chain wallet addresses; repeat addresses count once.",
       sign_ins: "Cryptographically verified identity proofs; UTC for today.",
       onchain:
-        "Successful calls to the five listed current-cycle contract packages.",
+        "Successful calls to the listed current-cycle contract packages.",
       operator_wallets: "Operator wallets are included.",
       coverage:
-        "Rolling 30 days, not a full-Cycle audience total. Sign-in history starts at sign_in_coverage_since. New reward, sports and storage-access packages are not in this chain scope.",
+        "The last 30 days or the time since Cycle 8 began, whichever is shorter (window_start); nothing from an earlier cycle is counted. Sign-in history starts at sign_in_coverage_since. Packages not yet published for Cycle 8 are not in this chain scope.",
     },
     milestone_cycles: [5, 6, 7],
     selected_releases: RELEASES.map((r) => ({ ...r })),

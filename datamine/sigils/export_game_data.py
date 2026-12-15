@@ -1,4 +1,4 @@
-"""Publish derived build 3847335 reference JSON and an ID-joined icon index.
+"""Publish derived build 3849587 reference JSON and an ID-joined icon index.
 
 Only content with a use in the Cycle 8 client is exported: schemas that a published
 facility can run with published inputs and outputs, and published types that such a
@@ -35,7 +35,7 @@ CHARGE_GROUP_ATTRIBUTES = {604, 605, 606, 609, 610}  # chargeGroup1..5
 RECIPE_RULE_TABLES = ("recipederivationwiring", "recipeoutputtransform", "recipeoutputtransformbreakpoint",
                       "recipeoutputtransformsource", "recipeoutputyieldbreakpoint", "recipeoutputyieldsource")
 NOTICE = """EVE Frontier client artwork © Fenris Creations All rights reserved.
-Extracted from Stillness / Cycle 8 / client build 3847335 for CradleOS companion UI use.
+Extracted from Stillness / Cycle 8 / client build 3849587 for CradleOS companion UI use.
 These original game assets are not covered by CradleOS's MIT code license.
 This pack does not grant a license to third-party artwork or imply Fenris Creations endorsement.
 No raw executables, credentials, or client databases are distributed here.
@@ -332,7 +332,7 @@ def main():
                        "exporterSha256": digest(Path(__file__)), "nativeTables": info["tables"], "officialApi": api_proof,
                        "baselineBuild": BASELINE, "baselineTypesSha256": digest(args.baseline_types),
                        "iconManifestSha256": sha(icon_raw), "unpairedReaders": proof["unpaired"],
-                       "scope": "Types the build 3847335 client publishes and schemas a published facility lists. "
+                       "scope": "Types the build 3849587 client publishes and schemas a published facility lists. "
                                 "Live availability, effective fitted stats and variant yield evaluation unverified."},
     })
     args.out.mkdir(parents=True)

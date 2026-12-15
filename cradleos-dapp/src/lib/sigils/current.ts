@@ -37,7 +37,7 @@ export function entityAddress(id: string) {
     entityKey.serialize({ id, tenant: "stillness" }).toBytes(),
   );
 }
-async function read(
+export async function read(
   query: string,
   variables: Record<string, unknown>,
   signal: AbortSignal,
@@ -272,6 +272,31 @@ export type Rider = {
   created: string;
 };
 /** One page of Stillness riders, newest first, with the name and tribe read from each character object. */
+/**
+ * The public GraphQL service allows about twenty sub-reads per request, and each object's
+ * components are one of them, so entities are read a few at a time. The answer keeps the
+ * order of `addresses`; an object that no longer exists is null.
+ */
+export const ENTITY_BATCH = 15;
+export async function readEntities(addresses: string[], signal: AbortSignal) {
+  const objects: any[] = [];
+  for (let at = 0; at < addresses.length; at += ENTITY_BATCH) {
+    const keys = addresses
+      .slice(at, at + ENTITY_BATCH)
+      .map((address) => ({ address }));
+    const detail = await read(
+      "query($keys:[ObjectKey!]!){chainIdentifier checkpoint{sequenceNumber query{multiGetObjects(keys:$keys){address asMoveObject{owner{__typename} contents{type{repr} json} dynamicFields(first:20){pageInfo{hasNextPage} nodes{value{... on MoveValue{type{repr} json}}}}}}}}}",
+      { keys },
+      signal,
+    );
+    const batch = detail.checkpoint.query?.multiGetObjects;
+    if (!Array.isArray(batch) || batch.length !== keys.length)
+      throw Error("Characters unavailable");
+    objects.push(...batch);
+  }
+  return objects;
+}
+
 export async function readRiders(
   signal: AbortSignal,
   before: string | null = null,
@@ -310,14 +335,7 @@ export async function readRiders(
   let removed = 0;
   if (created.size) {
     const keys = [...created.keys()].map((address) => ({ address }));
-    const detail = await read(
-      "query($keys:[ObjectKey!]!){chainIdentifier checkpoint{sequenceNumber query{multiGetObjects(keys:$keys){address asMoveObject{owner{__typename} contents{type{repr} json} dynamicFields(first:20){pageInfo{hasNextPage} nodes{value{... on MoveValue{type{repr} json}}}}}}}}}",
-      { keys },
-      signal,
-    );
-    const objects = detail.checkpoint.query?.multiGetObjects;
-    if (!Array.isArray(objects) || objects.length !== keys.length)
-      throw Error("Characters unavailable");
+    const objects = await readEntities([...created.keys()], signal);
     const component = (tag: string) => `${core}::component::Component<${tag}>`;
     const identityType = component(`${character}::identity::Identity`);
     const metadataType = component(
